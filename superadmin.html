@@ -54,6 +54,18 @@
   .top{display:flex;align-items:center;gap:8px}
   .top h2{margin:0}
   .top .btn{margin-left:auto}
+  .badge{display:inline-block;min-width:22px;text-align:center;background:#b91c1c;color:#fff;
+    font-size:11.5px;font-weight:800;border-radius:999px;padding:2px 7px;vertical-align:2px}
+  .badge.zero{background:#4a2f1c;color:#cbb391}
+  .rrow{padding:10px 0;border-top:1px solid #3a2415}
+  .rrow:first-of-type{border-top:none}
+  .rrow .rnm{font-size:14px;font-weight:800;overflow-wrap:anywhere;line-height:1.4}
+  .rrow .rreason{font-size:12.5px;color:#e8d5b5;margin-top:2px;line-height:1.55;overflow-wrap:anywhere}
+  .rrow .rmeta{font-size:11px;color:#bfa37e;margin-top:3px;line-height:1.5}
+  .rrow .racts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+  .rrow.done{opacity:.55}
+  .rrow .status-tag{font-size:10.5px;font-weight:800;color:#ffb020}
+  .rrow.done .status-tag{color:#a7e8b0}
   .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);z-index:60;
     background:#2a1a10;border:1px solid #8a5a33;color:#ffe9c4;border-radius:12px;padding:9px 16px;
     font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
@@ -86,6 +98,15 @@
       <div style="margin-top:12px">
         <button class="btn danger small" id="resetAllBtn">সব হিসাব রিসেট করুন</button>
       </div>
+    </div>
+
+    <div class="card">
+      <div class="top">
+        <h2>🙋 রিকোয়েস্ট <span class="badge zero" id="pendingBadge">০</span></h2>
+        <button class="btn ghost small" id="requestsRefreshBtn">🔄 রিফ্রেশ</button>
+      </div>
+      <div id="requestList"></div>
+      <p class="err" id="requestsErr"></p>
     </div>
 
     <div class="card">
@@ -232,8 +253,10 @@ async function refresh(){
   if (d && d.ok){
     targets = Array.isArray(d.targets) ? d.targets : [];
     todayId = d.today_target_id || "";
+    if (typeof d.pending_requests === "number") setPendingBadge(d.pending_requests);
     showError($("listErr"), "");
     renderList();
+    loadRequests();
   } else {
     showError($("listErr"), (d && d.error) || "তালিকা আনা যায়নি");
     if (d && /token|login|auth|session/i.test(d.error || "")){
@@ -315,6 +338,86 @@ $("resetAllBtn").onclick = async () => {
   if (d && d.ok){ toast("সব হিসাব রিসেট হয়েছে ✅"); refresh(); }
   else showError($("listErr"), (d && d.error) || "রিসেট হয়নি");
 };
+
+/* requests from visitors */
+let requests = [];
+function setPendingBadge(n){
+  const b = $("pendingBadge");
+  b.textContent = BN(n);
+  b.classList.toggle("zero", !n);
+}
+async function loadRequests(){
+  const d = await adminApi("admin_requests");
+  if (d && d.ok){
+    requests = Array.isArray(d.requests) ? d.requests : [];
+    if (typeof d.pending_requests === "number") setPendingBadge(d.pending_requests);
+    showError($("requestsErr"), "");
+    renderRequests();
+  } else {
+    showError($("requestsErr"), (d && d.error) || "রিকোয়েস্ট আনা যায়নি");
+  }
+}
+$("requestsRefreshBtn").onclick = loadRequests;
+function renderRequests(){
+  const box = $("requestList");
+  box.innerHTML = "";
+  if (!requests.length){
+    const p = document.createElement("p");
+    p.style.cssText = "font-size:12.5px;color:#cbb391";
+    p.textContent = "এখনো কোনো রিকোয়েস্ট আসেনি।";
+    box.appendChild(p); return;
+  }
+  requests.forEach(r => {
+    const done = r.status === "done";
+    const row = document.createElement("div");
+    row.className = "rrow" + (done ? " done" : "");
+
+    const nm = document.createElement("div"); nm.className = "rnm";
+    nm.textContent = r.name || "(নাম নেই)";
+    const tag = document.createElement("span");
+    tag.className = "status-tag";
+    tag.textContent = done ? "  হয়ে গেছে ✅" : "  নতুন 🙋";
+    nm.appendChild(tag);
+    row.appendChild(nm);
+
+    if (r.reason){
+      const reason = document.createElement("div");
+      reason.className = "rreason"; reason.textContent = r.reason;
+      row.appendChild(reason);
+    }
+    const meta = document.createElement("div"); meta.className = "rmeta";
+    const when = r.created_at ? new Date(r.created_at) : null;
+    meta.textContent = (when && !isNaN(when))
+      ? when.toLocaleString("bn-BD", {dateStyle:"medium", timeStyle:"short"})
+      : (r.created_at || "");
+    row.appendChild(meta);
+
+    const acts = document.createElement("div"); acts.className = "racts";
+    if (!done){
+      const doneBtn = document.createElement("button");
+      doneBtn.className = "btn small"; doneBtn.textContent = "হয়ে গেছে";
+      doneBtn.onclick = async () => {
+        doneBtn.disabled = true;
+        const d = await adminApi("admin_request_done", {id: r.id});
+        if (d && d.ok){ toast("হয়ে গেছে বলে চিহ্নিত হয়েছে ✅"); loadRequests(); }
+        else { doneBtn.disabled = false; showError($("requestsErr"), (d && d.error) || "হয়নি"); }
+      };
+      acts.appendChild(doneBtn);
+    }
+    const delBtn = document.createElement("button");
+    delBtn.className = "btn danger small"; delBtn.textContent = "মুছুন";
+    delBtn.onclick = async () => {
+      if (!confirm(`“${r.name || ""}” রিকোয়েস্টটা মুছে ফেলবেন?`)) return;
+      delBtn.disabled = true;
+      const d = await adminApi("admin_request_delete", {id: r.id});
+      if (d && d.ok){ toast("রিকোয়েস্ট মুছে ফেলা হয়েছে"); loadRequests(); }
+      else { delBtn.disabled = false; showError($("requestsErr"), (d && d.error) || "মোছা যায়নি"); }
+    };
+    acts.appendChild(delBtn);
+    row.appendChild(acts);
+    box.appendChild(row);
+  });
+}
 
 /* add target: photo upload downscaled to <= ~40KB data URL */
 function downscalePhoto(file){

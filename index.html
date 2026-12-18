@@ -122,6 +122,30 @@
     background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:16px;font-weight:800;font-family:inherit;
     box-shadow:0 6px 16px rgba(217,119,6,.35)}
   .share:active{transform:translateY(1px)}
+  /* request */
+  .request-btn{width:100%;margin-top:12px;padding:13px;border-radius:16px;cursor:pointer;
+    border:1.5px solid #8a5a33;background:#2a1a10;color:#ffd166;font-size:15px;font-weight:800;font-family:inherit}
+  .request-btn:active{transform:translateY(1px)}
+  .modal{position:fixed;inset:0;z-index:70;display:none;align-items:center;justify-content:center;
+    background:rgba(10,5,2,.72);padding:16px}
+  .modal.on{display:flex}
+  .modal-card{width:100%;max-width:400px;background:#241610;border:1px solid #6b4a2f;border-radius:18px;
+    padding:16px;box-shadow:0 18px 40px rgba(0,0,0,.6)}
+  .modal-card h2{font-size:16px;margin:0 34px 4px 0;color:#ffd166;line-height:1.4}
+  .modal-card .sub{font-size:12px;color:#cbb391;margin:0;line-height:1.55}
+  .modal-card label{display:block;font-size:12px;color:#d8c3a5;margin:12px 0 4px;font-weight:700}
+  .modal-card input{width:100%;padding:11px 12px;border-radius:11px;border:1px solid #6b4a2f;
+    background:#17100c;color:#f5ead9;font-size:14.5px;font-family:inherit}
+  .modal-x{float:right;width:32px;height:32px;border-radius:50%;border:1px solid #6b4a2f;
+    background:#2a1a10;color:#ffd166;font-size:15px;cursor:pointer;line-height:1}
+  .modal-err{display:none;margin:10px 0 0;font-size:12.5px;color:#fca5a5;line-height:1.5}
+  .modal-err.on{display:block}
+  .modal-actions{display:flex;gap:8px;margin-top:16px}
+  .modal-actions .send{flex:1;padding:12px;border:none;border-radius:13px;cursor:pointer;
+    background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:15px;font-weight:800;font-family:inherit}
+  .modal-actions .send[disabled]{opacity:.55;cursor:default}
+  .modal-actions .cancel{padding:12px 16px;border-radius:13px;cursor:pointer;
+    border:1px solid #6b4a2f;background:#2a1a10;color:#ffd166;font-size:14px;font-weight:700;font-family:inherit}
   footer{margin-top:18px;text-align:center}
   footer .fun{font-size:12.5px;color:#d8c3a5;margin:0;line-height:1.6}
     /* weapon bar */
@@ -192,6 +216,8 @@
     <p class="note" id="boardNote"></p>
   </div>
 
+  <button class="request-btn" id="requestBtn">🙋 রিকোয়েস্ট করুন — কার ছবি দেখতে চান?</button>
+
   <button class="share" id="shareBtn">📸 আমার স্কোরের কার্ড বানান — শেয়ার করুন</button>
 
   <footer>
@@ -199,6 +225,23 @@
   </footer>
   </div>
 
+</div>
+
+<div class="modal" id="requestModal" role="dialog" aria-modal="true" aria-labelledby="requestTitle">
+  <div class="modal-card">
+    <button class="modal-x" id="requestClose" aria-label="বন্ধ করুন">✕</button>
+    <h2 id="requestTitle">🙋 কার ছবি এখানে দেখতে চান?</h2>
+    <p class="sub">নামটা লিখে পাঠান — আপনার রিকোয়েস্ট সরাসরি আমাদের কাছে পৌঁছাবে।</p>
+    <label for="requestName">নাম *</label>
+    <input type="text" id="requestName" maxlength="60" placeholder="যার ছবি দেখতে চান তার নাম">
+    <label for="requestReason">কেন চান? (ঐচ্ছিক, এক লাইনে)</label>
+    <input type="text" id="requestReason" maxlength="120" placeholder="যেমন: ওকে সবাই জুতা মারতে চায় 😄">
+    <p class="modal-err" id="requestErr"></p>
+    <div class="modal-actions">
+      <button class="cancel" id="requestCancel">বাতিল</button>
+      <button class="send" id="requestSend">রিকোয়েস্ট পাঠান</button>
+    </div>
+  </div>
 </div>
 
 <div class="weapons">
@@ -793,6 +836,66 @@ $("shareBtn").onclick = async () => {
   }
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
   a.download = "juta-maro-score.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+
+/* ---------- target request ---------- */
+const ABUSIVE_SUBSTRINGS = ["খানকি","মাগী","মাগি","বেশ্যা","চুদ","চোদ","ভোদা","ধোন","গুদ",
+  "হারামজাদা","শুয়োরের বাচ্চা","কুত্তার বাচ্চা"];
+const ABUSIVE_WORDS = ["fuck","fucking","fucker","motherfucker","shit","bitch","bastard",
+  "asshole","khanki","magi","beshya","chuda","chudi","chod","haramjada","haramzada"];
+function hasAbusiveWord(text){
+  const lower = String(text || "").toLowerCase();
+  if (ABUSIVE_SUBSTRINGS.some(w => lower.includes(w))) return true;
+  return lower.split(/[^a-z0-9]+/).some(w => ABUSIVE_WORDS.includes(w));
+}
+const requestModal = $("requestModal");
+function requestError(msg){
+  const el = $("requestErr");
+  el.textContent = msg || "";
+  el.classList.toggle("on", !!msg);
+}
+function openRequest(){
+  requestError("");
+  requestModal.classList.add("on");
+  // no autofocus: on phones it pops the keyboard and shoves the card around
+}
+function closeRequest(){ requestModal.classList.remove("on"); }
+$("requestBtn").onclick = openRequest;
+$("requestClose").onclick = closeRequest;
+$("requestCancel").onclick = closeRequest;
+requestModal.addEventListener("pointerdown", e => { if (e.target === requestModal) closeRequest(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape" && requestModal.classList.contains("on")) closeRequest();
+});
+$("requestSend").onclick = async () => {
+  const name = $("requestName").value.trim();
+  const reason = $("requestReason").value.trim();
+  if (!name){ requestError("নামটা লিখুন — কার ছবি দেখতে চান?"); return; }
+  if (name.length > 60){ requestError("নাম ৬০ অক্ষরের মধ্যে লিখুন।"); return; }
+  if (reason.length > 120){ requestError("কারণ ১২০ অক্ষরের মধ্যে লিখুন।"); return; }
+  if (hasAbusiveWord(name) || hasAbusiveWord(reason)){
+    requestError("এই লেখাটি ব্যবহার করা যাবে না — ভদ্রভাবে লিখুন 🙏"); return;
+  }
+  const lastAt = Number(localStorage.getItem("juta_last_request_at") || 0);
+  const waitMs = 60000 - (Date.now() - lastAt);
+  if (lastAt && waitMs > 0){
+    requestError(`একটু অপেক্ষা করুন — আর ${BN(Math.ceil(waitMs / 1000))} সেকেন্ড পরে আবার রিকোয়েস্ট পাঠাতে পারবেন।`);
+    return;
+  }
+  if (DEMO){ requestError("ডেমো মোড — সার্ভার যুক্ত নয়, রিকোয়েস্ট পাঠানো যাচ্ছে না।"); return; }
+  const btn = $("requestSend");
+  btn.disabled = true; btn.textContent = "পাঠানো হচ্ছে…";
+  let d = null;
+  try{ d = await api("request_target", {name, reason, session: sessionId}); }catch(e){}
+  btn.disabled = false; btn.textContent = "রিকোয়েস্ট পাঠান";
+  if (d && d.ok){
+    localStorage.setItem("juta_last_request_at", String(Date.now()));
+    $("requestName").value = ""; $("requestReason").value = "";
+    closeRequest();
+    toast("ধন্যবাদ! আপনার রিকোয়েস্ট আমাদের কাছে পৌঁছেছে 🙏");
+  } else {
+    requestError((d && d.error) || "রিকোয়েস্ট পাঠানো যায়নি — ইন্টারনেট দেখে আবার চেষ্টা করুন।");
+  }
 };
 
 /* ---------- init ---------- */
