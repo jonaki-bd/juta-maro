@@ -16,11 +16,13 @@
 // plaintext is never stored in the spreadsheet.
 var ADMIN_PRESET_PASSWORD = 'CHANGE_ME';
 
-var TARGETS_HEADERS = ['id', 'name', 'photo', 'shoe', 'egg', 'bottle', 'total', 'active', 'created_at'];
+// 'gobor' is appended as the last column so existing sheets migrate by
+// simply gaining a new header cell; old rows read blank gobor as 0.
+var TARGETS_HEADERS = ['id', 'name', 'photo', 'shoe', 'egg', 'bottle', 'total', 'active', 'created_at', 'gobor'];
 var PRESENCE_HEADERS = ['session_id', 'last_seen'];
 var SETTINGS_HEADERS = ['key', 'value'];
 
-var WEAPONS = ['shoe', 'egg', 'bottle'];
+var WEAPONS = ['shoe', 'egg', 'bottle', 'gobor'];
 var ONLINE_WINDOW_MS = 2 * 60 * 1000;      // seen within 2 minutes = online
 var PRESENCE_PRUNE_MS = 10 * 60 * 1000;    // drop presence rows older than 10 minutes
 var HIT_RATE_CAP = 300;                    // max accepted hits per minute per session
@@ -121,7 +123,7 @@ function seedTargets() {
     ['sardar', 'সিন্ডিকেট সর্দার']
   ];
   var rows = seeds.map(function (seed) {
-    return [seed[0], seed[1], '', 0, 0, 0, 0, true, now];
+    return [seed[0], seed[1], '', 0, 0, 0, 0, true, now, 0];
   });
   sheets.targets.getRange(2, 1, rows.length, TARGETS_HEADERS.length).setValues(rows);
   return rows.length;
@@ -142,7 +144,7 @@ function handleStats_() {
   }).slice(0, 10).map(function (t) {
     return {
       id: t.id, name: t.name, photo: t.photo,
-      shoe: t.shoe, egg: t.egg, bottle: t.bottle, total: t.total
+      shoe: t.shoe, egg: t.egg, bottle: t.bottle, gobor: t.gobor, total: t.total
     };
   });
 
@@ -225,7 +227,7 @@ function handleHit_(body) {
 
     var quota = remainingHitQuota_(session);
     var accepted = 0;
-    var additions = {}; // target_id -> {shoe, egg, bottle}
+    var additions = {}; // target_id -> {shoe, egg, bottle, gobor}
 
     body.hits.forEach(function (item) {
       if (quota <= 0 || !item || typeof item !== 'object') return;
@@ -239,7 +241,7 @@ function handleHit_(body) {
       var take = Math.min(count, HIT_ITEM_CAP, quota);
       if (take <= 0) return;
       var id = String(entry.row[0]);
-      if (!additions[id]) additions[id] = { shoe: 0, egg: 0, bottle: 0 };
+      if (!additions[id]) additions[id] = { shoe: 0, egg: 0, bottle: 0, gobor: 0 };
       additions[id][item.weapon] += take;
       accepted += take;
       quota -= take;
@@ -251,7 +253,8 @@ function handleHit_(body) {
       row[3] = parseCount_(row[3]) + additions[id].shoe;
       row[4] = parseCount_(row[4]) + additions[id].egg;
       row[5] = parseCount_(row[5]) + additions[id].bottle;
-      row[6] = row[3] + row[4] + row[5];
+      row[9] = parseCount_(row[9]) + additions[id].gobor;
+      row[6] = row[3] + row[4] + row[5] + row[9];
       row[7] = parseActive_(row[7]);
       sheets.targets.getRange(entry.index + 2, 1, 1, TARGETS_HEADERS.length)
         .setValues([normalizeTargetRow_(row)]);
@@ -310,7 +313,7 @@ function handleAdminAddTarget_(body) {
   rows.forEach(function (row) { existingIds[String(row[0])] = true; });
   var id = generateTargetId_(name, existingIds);
 
-  var row = [id, name, photo, 0, 0, 0, 0, true, new Date().toISOString()];
+  var row = [id, name, photo, 0, 0, 0, 0, true, new Date().toISOString(), 0];
   sheets.targets.appendRow(row);
   return { ok: true, target: rowToTarget_(row) };
 }
@@ -332,7 +335,7 @@ function handleAdminUpdateTarget_(body) {
   if (Object.prototype.hasOwnProperty.call(body, 'active') && body.active !== undefined) {
     row[7] = validateActive_(body.active);
   }
-  row[6] = parseCount_(row[3]) + parseCount_(row[4]) + parseCount_(row[5]);
+  row[6] = parseCount_(row[3]) + parseCount_(row[4]) + parseCount_(row[5]) + parseCount_(row[9]);
   sheets.targets.getRange(index + 2, 1, 1, TARGETS_HEADERS.length).setValues([row]);
   return { ok: true, target: rowToTarget_(row) };
 }
@@ -348,7 +351,7 @@ function handleAdminReset_(body) {
       var cleared = rows.map(function (row) {
         if (!isTargetRow_(row)) return row.slice();
         var next = normalizeTargetRow_(row.slice());
-        next[3] = 0; next[4] = 0; next[5] = 0; next[6] = 0;
+        next[3] = 0; next[4] = 0; next[5] = 0; next[6] = 0; next[9] = 0;
         return next;
       });
       sheets.targets.getRange(2, 1, cleared.length, TARGETS_HEADERS.length)
@@ -360,7 +363,7 @@ function handleAdminReset_(body) {
   var index = findTargetIndex_(rows, id);
   if (index === -1) throw userError_('এই টার্গেটটি পাওয়া যায়নি।');
   var row = normalizeTargetRow_(rows[index].slice());
-  row[3] = 0; row[4] = 0; row[5] = 0; row[6] = 0;
+  row[3] = 0; row[4] = 0; row[5] = 0; row[6] = 0; row[9] = 0;
   sheets.targets.getRange(index + 2, 1, 1, TARGETS_HEADERS.length).setValues([row]);
   return { ok: true };
 }
@@ -531,12 +534,26 @@ function generateTargetId_(name, existingIds) {
 
 function ensureSheets_() {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var targetsSheet = ensureSheet_(ss, 'targets', TARGETS_HEADERS);
+  migrateTargetsSheet_(targetsSheet);
   return {
     spreadsheet: ss,
-    targets: ensureSheet_(ss, 'targets', TARGETS_HEADERS),
+    targets: targetsSheet,
     presence: ensureSheet_(ss, 'presence', PRESENCE_HEADERS),
     settings: ensureSheet_(ss, 'settings', SETTINGS_HEADERS)
   };
+}
+
+// Existing deployments have a 9-column targets sheet (no gobor). Add the
+// missing header cell; existing rows keep their data and read gobor as 0.
+function migrateTargetsSheet_(sheet) {
+  if (sheet.getLastRow() === 0) return;
+  var header = sheet.getRange(1, 1, 1, TARGETS_HEADERS.length).getValues()[0];
+  for (var i = 0; i < TARGETS_HEADERS.length; i++) {
+    if (String(header[i] || '') !== TARGETS_HEADERS[i]) {
+      sheet.getRange(1, i + 1).setValue(TARGETS_HEADERS[i]);
+    }
+  }
 }
 
 function ensureSheet_(ss, name, headers) {
@@ -608,6 +625,7 @@ function rowToTarget_(row) {
   var shoe = parseCount_(row[3]);
   var egg = parseCount_(row[4]);
   var bottle = parseCount_(row[5]);
+  var gobor = parseCount_(row[9]);
   return {
     id: String(row[0]),
     name: String(row[1] || ''),
@@ -615,7 +633,8 @@ function rowToTarget_(row) {
     shoe: shoe,
     egg: egg,
     bottle: bottle,
-    total: shoe + egg + bottle,
+    gobor: gobor,
+    total: shoe + egg + bottle + gobor,
     active: parseActive_(row[7])
   };
 }
@@ -624,14 +643,16 @@ function normalizeTargetRow_(row) {
   var shoe = parseCount_(row[3]);
   var egg = parseCount_(row[4]);
   var bottle = parseCount_(row[5]);
+  var gobor = parseCount_(row[9]);
   return [
     String(row[0]),
     String(row[1] || ''),
     String(row[2] || ''),
     shoe, egg, bottle,
-    shoe + egg + bottle,
+    shoe + egg + bottle + gobor,
     parseActive_(row[7]),
-    row[8] || new Date().toISOString()
+    row[8] || new Date().toISOString(),
+    gobor
   ];
 }
 
