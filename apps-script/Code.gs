@@ -21,6 +21,7 @@ var ADMIN_PRESET_PASSWORD = 'CHANGE_ME';
 var TARGETS_HEADERS = ['id', 'name', 'photo', 'shoe', 'egg', 'bottle', 'total', 'active', 'created_at', 'gobor', 'jharu'];
 var PRESENCE_HEADERS = ['session_id', 'last_seen'];
 var SETTINGS_HEADERS = ['key', 'value'];
+var REQUESTS_HEADERS = ['id', 'created_at', 'name', 'reason', 'status'];
 
 var WEAPONS = ['shoe', 'egg', 'bottle', 'gobor', 'jharu'];
 var ONLINE_WINDOW_MS = 2 * 60 * 1000;      // seen within 2 minutes = online
@@ -30,6 +31,8 @@ var HIT_ITEM_CAP = 300;                    // max count honoured from one batch 
 var ADMIN_TOKEN_TTL_SECONDS = 6 * 60 * 60; // 6 hours (CacheService maximum)
 var LOGIN_MAX_FAILURES = 10;               // failed logins allowed...
 var LOGIN_LOCK_SECONDS = 10 * 60;          // ...per 10 minutes, then temporary lock
+var REQUEST_RATE_CAP = 5;                  // max target requests per hour per session
+var REQUEST_WINDOW_MS = 60 * 60 * 1000;    // 1 hour
 
 // Small abusive-word filter for target names (Bengali script matched as
 // substrings; Banglish/English matched as whole words to avoid false hits).
@@ -73,6 +76,7 @@ function doPost(e) {
       case 'stats': return jsonResponse_(handleStats_());
       case 'heartbeat': return jsonResponse_(handleHeartbeat_(body));
       case 'hit': return jsonResponse_(handleHit_(body));
+      case 'request_target': return jsonResponse_(handleRequestTarget_(body));
       case 'admin_login': return jsonResponse_(handleAdminLogin_(body));
       case 'admin_list': return jsonResponse_(handleAdminList_(body));
       case 'admin_add_target': return jsonResponse_(handleAdminAddTarget_(body));
@@ -80,6 +84,9 @@ function doPost(e) {
       case 'admin_reset': return jsonResponse_(handleAdminReset_(body));
       case 'admin_set_today': return jsonResponse_(handleAdminSetToday_(body));
       case 'admin_change_password': return jsonResponse_(handleAdminChangePassword_(body));
+      case 'admin_requests': return jsonResponse_(handleAdminRequests_(body));
+      case 'admin_request_done': return jsonResponse_(handleAdminRequestDone_(body));
+      case 'admin_request_delete': return jsonResponse_(handleAdminRequestDelete_(body));
       default: return jsonResponse_({ ok: false, error: 'অজানা অনুরোধ।' });
     }
   } catch (err) {
@@ -268,6 +275,30 @@ function handleHit_(body) {
   }
 }
 
+/**
+ * Public: a visitor asks for someone's photo to be added as a target.
+ * Stored in the requests sheet for the owner to review in superadmin.
+ */
+function handleRequestTarget_(body) {
+  var session = validateSession_(body.session);
+  var name = validateName_(body.name, 'নাম');
+  var reason = validateReason_(body.reason);
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(10000)) throw userError_('সার্ভার ব্যস্ত, একটু পরে আবার চেষ্টা করুন।');
+  try {
+    if (!consumeRequestQuota_(session)) {
+      throw userError_('অনেকগুলো রিকোয়েস্ট পাঠানো হয়ে গেছে। একটু পরে আবার চেষ্টা করুন।');
+    }
+    var sheets = ensureSheets_();
+    var id = 'req-' + Utilities.getUuid().replace(/-/g, '').substring(0, 12);
+    sheets.requests.appendRow([id, new Date().toISOString(), name, reason, 'new']);
+    return { ok: true };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
 /* ------------------------------------------------------------------ */
 /* Admin actions                                                       */
 /* ------------------------------------------------------------------ */
@@ -299,7 +330,8 @@ function handleAdminList_(body) {
   return {
     ok: true,
     targets: readTargetRows_(sheets.targets).filter(isTargetRow_).map(rowToTarget_),
-    today_target_id: getSetting_(sheets.settings, 'today_target_id') || ''
+    today_target_id: getSetting_(sheets.settings, 'today_target_id') || '',
+    pending_requests: countPendingRequests_(sheets.requests)
   };
 }
 
@@ -397,6 +429,67 @@ function handleAdminChangePassword_(body) {
   return { ok: true };
 }
 
+function handleAdminRequests_(body) {
+  requireAdmin_(body.token);
+  var sheets = ensureSheets_();
+  var rows = readDataRows_(sheets.requests, REQUESTS_HEADERS.length)
+    .filter(isRequestRow_);
+  var requests = rows.slice().reverse().slice(0, 200).map(rowToRequest_);
+  return {
+    ok: true,
+    requests: requests,
+    pending_requests: countPendingRequests_(sheets.requests)
+  };
+}
+
+function handleAdminRequestDone_(body) {
+  requireAdmin_(body.token);
+  var sheets = ensureSheets_();
+  var rows = readDataRows_(sheets.requests, REQUESTS_HEADERS.length);
+  var index = findRequestIndex_(rows, body.id);
+  if (index === -1) throw userError_('এই রিকোয়েস্টটি পাওয়া যায়নি।');
+  sheets.requests.getRange(index + 2, 5).setValue('done');
+  return { ok: true, pending_requests: countPendingRequests_(sheets.requests) };
+}
+
+function handleAdminRequestDelete_(body) {
+  requireAdmin_(body.token);
+  var sheets = ensureSheets_();
+  var rows = readDataRows_(sheets.requests, REQUESTS_HEADERS.length);
+  var index = findRequestIndex_(rows, body.id);
+  if (index === -1) throw userError_('এই রিকোয়েস্টটি পাওয়া যায়নি।');
+  sheets.requests.deleteRow(index + 2);
+  return { ok: true, pending_requests: countPendingRequests_(sheets.requests) };
+}
+
+function isRequestRow_(row) {
+  return !!row && String(row[0] || '') !== '';
+}
+
+function findRequestIndex_(rows, id) {
+  var wanted = String(id || '');
+  for (var i = 0; i < rows.length; i++) {
+    if (String(rows[i][0]) === wanted) return i;
+  }
+  return -1;
+}
+
+function rowToRequest_(row) {
+  return {
+    id: String(row[0]),
+    created_at: row[1] instanceof Date ? row[1].toISOString() : String(row[1] || ''),
+    name: String(row[2] || ''),
+    reason: String(row[3] || ''),
+    status: String(row[4] || 'new') === 'done' ? 'done' : 'new'
+  };
+}
+
+function countPendingRequests_(requestsSheet) {
+  return readDataRows_(requestsSheet, REQUESTS_HEADERS.length).filter(function (row) {
+    return isRequestRow_(row) && String(row[4] || 'new') !== 'done';
+  }).length;
+}
+
 /* ------------------------------------------------------------------ */
 /* Auth / rate-limit helpers                                           */
 /* ------------------------------------------------------------------ */
@@ -457,6 +550,29 @@ function recordHitQuotaUse_(session, accepted) {
   CacheService.getScriptCache().put(state.key, JSON.stringify(state), 120);
 }
 
+// Fixed 1-hour window per session, tracked in CacheService. Returns false
+// (without consuming) when the session has already used its quota.
+function consumeRequestQuota_(session) {
+  var key = 'req_rate_' + hashPassword_(session).substring(0, 32);
+  var cache = CacheService.getScriptCache();
+  var now = Date.now();
+  var state = { start: now, count: 0 };
+  var raw = cache.get(key);
+  if (raw) {
+    try {
+      var parsed = JSON.parse(raw);
+      if (parsed && now - parsed.start < REQUEST_WINDOW_MS) {
+        state = { start: parsed.start, count: parsed.count || 0 };
+      }
+    } catch (err) { /* fall through to a fresh window */ }
+  }
+  if (state.count >= REQUEST_RATE_CAP) return false;
+  state.count += 1;
+  // CacheService TTL max is 6 hours; the stored start decides expiry.
+  cache.put(key, JSON.stringify(state), 3600 + 120);
+  return true;
+}
+
 /* ------------------------------------------------------------------ */
 /* Validation                                                          */
 /* ------------------------------------------------------------------ */
@@ -468,14 +584,28 @@ function validateSession_(session) {
   return session.trim();
 }
 
-function validateName_(name) {
-  if (typeof name !== 'string') throw userError_('টার্গেটের নাম দিন।');
+function validateName_(name, label) {
+  var what = label || 'টার্গেটের নাম';
+  if (typeof name !== 'string' || !name.trim()) throw userError_(what + ' দিন।');
   var trimmed = name.trim();
-  if (trimmed.length < 1 || trimmed.length > 60) {
-    throw userError_('নাম ১ থেকে ৬০ অক্ষরের মধ্যে হতে হবে।');
+  if (trimmed.length > 60) {
+    throw userError_('নাম ৬০ অক্ষরের মধ্যে হতে হবে।');
   }
   if (containsAbusiveWord_(trimmed)) {
     throw userError_('এই নামটি ব্যবহার করা যাবে না, অন্য নাম দিন।');
+  }
+  return trimmed;
+}
+
+function validateReason_(reason) {
+  if (reason === undefined || reason === null) return '';
+  if (typeof reason !== 'string') throw userError_('কারণ ঠিকমতো লিখুন।');
+  var trimmed = reason.trim();
+  if (trimmed.length > 120) {
+    throw userError_('কারণ ১২০ অক্ষরের মধ্যে লিখুন।');
+  }
+  if (trimmed && containsAbusiveWord_(trimmed)) {
+    throw userError_('এই লেখাটি ব্যবহার করা যাবে না, ভদ্রভাবে লিখুন।');
   }
   return trimmed;
 }
@@ -541,7 +671,8 @@ function ensureSheets_() {
     spreadsheet: ss,
     targets: targetsSheet,
     presence: ensureSheet_(ss, 'presence', PRESENCE_HEADERS),
-    settings: ensureSheet_(ss, 'settings', SETTINGS_HEADERS)
+    settings: ensureSheet_(ss, 'settings', SETTINGS_HEADERS),
+    requests: ensureSheet_(ss, 'requests', REQUESTS_HEADERS)
   };
 }
 
