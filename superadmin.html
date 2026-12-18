@@ -257,7 +257,7 @@ function renderList(){
   }
   targets.forEach(t => {
     const total = (t.total != null) ? Number(t.total)||0
-      : (Number(t.shoe)||0) + (Number(t.egg)||0) + (Number(t.bottle)||0) + (Number(t.gobor)||0);
+      : (Number(t.shoe)||0) + (Number(t.egg)||0) + (Number(t.bottle)||0) + (Number(t.gobor)||0) + (Number(t.jharu)||0);
     const row = document.createElement("div");
     row.className = "trow" + (t.active === false ? " inactive" : "");
 
@@ -272,7 +272,7 @@ function renderList(){
       nm.appendChild(tag);
     }
     const counts = document.createElement("div"); counts.className = "counts";
-    counts.textContent = `👞 ${BN(t.shoe)} · 🥚 ${BN(t.egg)} · 🍾 ${BN(t.bottle)} · 💩 ${BN(t.gobor)} · মোট ${BN(total)} বার`;
+    counts.textContent = `👞 ${BN(t.shoe)} · 🥚 ${BN(t.egg)} · 🍾 ${BN(t.bottle)} · 💩 ${BN(t.gobor)} · 🧹 ${BN(t.jharu)} · মোট ${BN(total)} বার`;
     const acts = document.createElement("div"); acts.className = "acts";
 
     const sw = document.createElement("label"); sw.className = "switch";
