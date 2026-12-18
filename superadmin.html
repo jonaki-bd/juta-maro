@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>সুপার অ্যাডমিন — জুতা মারো</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#17100c;color:#f5ead9;min-height:100dvh;
+    background-image:radial-gradient(120% 60% at 50% 0%,#3a2417 0%,#17100c 60%)}
+  .wrap{max-width:480px;margin:0 auto;padding:14px 12px 48px}
+  h1{font-size:24px;margin:2px 0 0;line-height:1.2;color:#ffd166;text-shadow:0 2px 0 #7a3b12}
+  .tag{font-size:12.5px;color:#d8c3a5;margin:3px 0 0;line-height:1.5}
+  .mode-note{display:none;text-align:center;font-size:11.5px;color:#e8c98a;background:#2a1c0d;
+    border:1px solid #6b4a2f;border-radius:999px;padding:4px 12px;margin:12px auto 0;width:fit-content;max-width:100%}
+  .mode-note.on{display:block}
+  .card{background:#241610;border:1px solid #4a2f1c;border-radius:16px;padding:14px;margin-top:12px}
+  .card h2{font-size:15px;margin:0 0 10px;color:#ffd166}
+  .card label{display:block;font-size:12px;color:#d8c3a5;margin:10px 0 4px;font-weight:700}
+  .card input[type=text],.card input[type=password],.card input[type=url]{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid #6b4a2f;background:#17100c;
+    color:#f5ead9;font-size:14px;font-family:inherit}
+  .card input[type=file]{width:100%;font-size:12.5px;color:#d8c3a5;padding:6px 0}
+  .btn{display:inline-block;padding:10px 16px;border:none;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:14px;font-weight:800;font-family:inherit}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#2a1a10;color:#ffd166;border:1px solid #6b4a2f}
+  .btn.danger{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff}
+  .btn.small{padding:6px 10px;font-size:12px;border-radius:9px}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .err{display:none;margin-top:10px;font-size:12.5px;color:#fca5a5;line-height:1.5}
+  .err.on{display:block}
+  .msg{margin-top:10px;font-size:12.5px;color:#a7e8b0;line-height:1.5}
+  .back{display:inline-block;margin-top:16px;font-size:13px;color:#ffd166;text-decoration:none;font-weight:700}
+  .trow{display:flex;gap:10px;padding:10px 0;border-top:1px solid #3a2415}
+  .trow:first-of-type{border-top:none}
+  .trow .thumb{flex:0 0 46px;width:46px;height:56px;border-radius:8px;overflow:hidden;background:#f3e5cf}
+  .trow .thumb svg,.trow .thumb img{width:100%;height:100%;display:block;object-fit:cover}
+  .trow .info{flex:1;min-width:0}
+  .trow .nm{font-size:13.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.35}
+  .trow .counts{font-size:11.5px;color:#cbb391;margin-top:2px;line-height:1.5}
+  .trow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center}
+  .trow .today-tag{font-size:10.5px;font-weight:800;color:#ffb020}
+  .trow.inactive{opacity:.55}
+  .switch{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d8c3a5;font-weight:700;cursor:pointer}
+  .switch input{width:17px;height:17px;accent-color:#f59e0b;margin:0}
+  .photo-preview{display:none;margin-top:8px;align-items:center;gap:10px}
+  .photo-preview.on{display:flex}
+  .photo-preview img{width:52px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #6b4a2f}
+  .photo-preview .sz{font-size:11.5px;color:#cbb391;line-height:1.5}
+  .top{display:flex;align-items:center;gap:8px}
+  .top h2{margin:0}
+  .top .btn{margin-left:auto}
+  .toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(16px);z-index:60;
+    background:#2a1a10;border:1px solid #8a5a33;color:#ffe9c4;border-radius:12px;padding:9px 16px;
+    font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>সুপার অ্যাডমিন 🔐</h1>
+  <p class="tag">জুতা মারো — টার্গেট ও হিসাব পরিচালনা। এই পেজের লিংক গেমের পেজে কোথাও নেই; পাসওয়ার্ডই আসল সুরক্ষা।</p>
+  <p class="mode-note" id="modeNote"></p>
+
+  <div class="card" id="loginCard">
+    <h2>লগইন</h2>
+    <label for="password">পাসওয়ার্ড</label>
+    <input type="password" id="password" autocomplete="current-password" placeholder="সুপার অ্যাডমিন পাসওয়ার্ড দিন">
+    <div style="margin-top:14px"><button class="btn" id="loginBtn">লগইন করুন</button></div>
+    <p class="err" id="loginErr"></p>
+  </div>
+
+  <div id="panel" style="display:none">
+    <div class="card">
+      <div class="top">
+        <h2>🎯 টার্গেট তালিকা</h2>
+        <button class="btn ghost small" id="logoutBtn">লগআউট</button>
+      </div>
+      <div id="targetList"></div>
+      <p class="err" id="listErr"></p>
+      <div style="margin-top:12px">
+        <button class="btn danger small" id="resetAllBtn">সব হিসাব রিসেট করুন</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>➕ নতুন টার্গেট যোগ করুন</h2>
+      <label for="addName">নাম</label>
+      <input type="text" id="addName" placeholder="যেমন: দুর্নীতিবাজ কাকা">
+      <label for="addPhotoUrl">ছবির লিংক (URL) — ঐচ্ছিক</label>
+      <input type="url" id="addPhotoUrl" placeholder="https://…">
+      <label for="addPhotoFile">অথবা ছবি আপলোড করুন (ছোট করে পাঠানো হবে)</label>
+      <input type="file" id="addPhotoFile" accept="image/*">
+      <div class="photo-preview" id="addPhotoPreview">
+        <img id="addPhotoPreviewImg" alt="ছবির প্রিভিউ">
+        <div class="sz" id="addPhotoSize"></div>
+      </div>
+      <div style="margin-top:14px"><button class="btn" id="addBtn">টার্গেট যোগ করুন</button></div>
+      <p class="err" id="addErr"></p>
+      <p class="msg" id="addMsg"></p>
+    </div>
+
+    <div class="card">
+      <h2>🔑 পাসওয়ার্ড বদলান</h2>
+      <label for="oldPassword">পুরনো পাসওয়ার্ড</label>
+      <input type="password" id="oldPassword" autocomplete="current-password">
+      <label for="newPassword">নতুন পাসওয়ার্ড</label>
+      <input type="password" id="newPassword" autocomplete="new-password">
+      <div style="margin-top:14px"><button class="btn" id="changePwBtn">পাসওয়ার্ড বদলান</button></div>
+      <p class="err" id="pwErr"></p>
+      <p class="msg" id="pwMsg"></p>
+    </div>
+  </div>
+
+  <a class="back" href="index.html">← খেলায় ফিরুন</a>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const BN = n => Number(n || 0).toLocaleString("bn-BD");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const API_URL = (window.JUTA_CONFIG && window.JUTA_CONFIG.apiUrl || "").trim();
+const DEMO = !API_URL;
+
+function faceSVG(c){
+  return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.name)}">
+  <rect width="200" height="240" fill="${c.bg}"/>
+  <circle cx="100" cy="86" r="62" fill="${c.skin}"/>
+  <ellipse cx="38" cy="92" rx="11" ry="16" fill="${c.skin}"/><ellipse cx="162" cy="92" rx="11" ry="16" fill="${c.skin}"/>
+  ${c.hair}
+  <path d="M58 78 L88 88 M142 78 L112 88" stroke="#3a2415" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="76" cy="98" r="6.5" fill="#241610"/><circle cx="124" cy="98" r="6.5" fill="#241610"/>
+  ${c.glasses?'<g fill="none" stroke="#222" stroke-width="4"><circle cx="76" cy="98" r="17"/><circle cx="124" cy="98" r="17"/><path d="M93 98h14M59 94l-16-6M141 94l16-6"/></g>':""}
+  <path d="M100 102 q7 14 -3 20" fill="none" stroke="#b97a4e" stroke-width="4" stroke-linecap="round"/>
+  ${c.mustache?'<path d="M66 132 q34 -14 68 0 q-10 16 -34 10 q-24 6 -34 -10z" fill="#2b1a10"/>':""}
+  <path d="M74 146 q26 -12 52 0" fill="none" stroke="#8a3b2e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 240 q6 -58 72 -58 q66 0 72 58z" fill="${c.suit}"/>
+  <path d="M84 186 h32 l-16 34z" fill="#fff7e8"/>
+  <path d="M96 192 h8 l3 34 h-14z" fill="${c.tie}"/></svg>`;
+}
+const PLACEHOLDER_FACES = {
+  kaka:  {name:"দুর্নীতিবাজ কাকা",bg:"#f7d9a8",skin:"#e8a878",suit:"#334155",tie:"#b91c1c",glasses:true,mustache:true,
+    hair:'<path d="M40 78 q4 -52 60 -52 q56 0 60 52 q-30 -26 -60 -24 q-30 -2 -60 24z" fill="#4a4a4a"/>'},
+  mama:  {name:"ঘুষখোর মামা",bg:"#cfe8c9",skin:"#c97e4f",suit:"#14532d",tie:"#f59e0b",mustache:true,
+    hair:'<path d="M42 70 q58 -46 116 0 l0 -14 q-58 -40 -116 0z" fill="#1f2937"/><rect x="86" y="18" width="28" height="16" rx="4" fill="#1f2937"/>'},
+  neta:  {name:"মিথ্যাবাদী নেতা",bg:"#fbcfe8",skin:"#f0b98a",suit:"#7c2d12",tie:"#0ea5e9",glasses:true,
+    hair:'<path d="M38 84 q-2 -58 62 -58 q64 0 62 58 q-14 -34 -62 -34 q-48 0 -62 34z" fill="#111827"/>'},
+  sardar:{name:"সিন্ডিকেট সর্দার",bg:"#bfdbfe",skin:"#a96a3f",suit:"#581c87",tie:"#eab308",mustache:true,
+    hair:'<path d="M36 66 q64 -38 128 0 l-6 -20 q-58 -30 -116 0z" fill="#b91c1c"/><circle cx="100" cy="34" r="9" fill="#facc15"/>'},
+};
+const GENERIC_FACE = {name:"টার্গেট",bg:"#e7d8bd",skin:"#e0a878",suit:"#475569",tie:"#b91c1c",mustache:true,
+  hair:'<path d="M40 78 q4 -52 60 -52 q56 0 60 52 q-30 -26 -60 -24 q-30 -2 -60 24z" fill="#333"/>'};
+
+async function api(action, payload){
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({action}, payload || {})),
+  });
+  return res.json();
+}
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 3200);
+}
+if (DEMO){
+  const n = $("modeNote");
+  n.textContent = "ডেমো মোড — সার্ভার যুক্ত নয়";
+  n.classList.add("on");
+}
+
+let token = sessionStorage.getItem("juta_admin_token") || "";
+let targets = [], todayId = "";
+let addPhotoDataUrl = "";
+
+function showError(el, msg){
+  el.textContent = msg || ""; el.classList.toggle("on", !!msg);
+  if (msg) toast(msg);
+}
+async function adminApi(action, payload){
+  if (DEMO) return {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
+  try{ return await api(action, Object.assign({token}, payload || {})); }
+  catch(e){ return {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
+}
+function showPanel(loggedIn){
+  $("loginCard").style.display = loggedIn ? "none" : "";
+  $("panel").style.display = loggedIn ? "" : "none";
+}
+async function login(){
+  const pw = $("password").value;
+  const errEl = $("loginErr"); showError(errEl, "");
+  if (!pw){ showError(errEl, "পাসওয়ার্ড দিন"); return; }
+  const btn = $("loginBtn"); btn.disabled = true;
+  let d;
+  if (DEMO) d = {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
+  else {
+    try{ d = await api("admin_login", {password: pw}); }
+    catch(e){ d = {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
+  }
+  btn.disabled = false;
+  if (d && d.ok && d.token){
+    token = d.token;
+    sessionStorage.setItem("juta_admin_token", token);
+    $("password").value = "";
+    showPanel(true);
+    toast("লগইন হয়েছে ✅");
+    refresh();
+  } else {
+    showError(errEl, (d && d.error) || "লগইন হয়নি — পাসওয়ার্ড ঠিক আছে তো?");
+  }
+}
+$("loginBtn").onclick = login;
+$("password").addEventListener("keydown", e => { if (e.key === "Enter") login(); });
+$("logoutBtn").onclick = () => {
+  token = ""; sessionStorage.removeItem("juta_admin_token");
+  showPanel(false); toast("লগআউট হয়েছে");
+};
+
+async function refresh(){
+  const d = await adminApi("admin_list");
+  if (d && d.ok){
+    targets = Array.isArray(d.targets) ? d.targets : [];
+    todayId = d.today_target_id || "";
+    showError($("listErr"), "");
+    renderList();
+  } else {
+    showError($("listErr"), (d && d.error) || "তালিকা আনা যায়নি");
+    if (d && /token|login|auth|session/i.test(d.error || "")){
+      token = ""; sessionStorage.removeItem("juta_admin_token");
+      showPanel(false);
+    }
+  }
+}
+function thumbHTML(t){
+  if (t.photo) return `<img src="${esc(t.photo)}" alt="">`;
+  return faceSVG(PLACEHOLDER_FACES[t.id] || GENERIC_FACE);
+}
+function renderList(){
+  const box = $("targetList");
+  box.innerHTML = "";
+  if (!targets.length){
+    const p = document.createElement("p");
+    p.style.cssText = "font-size:12.5px;color:#cbb391";
+    p.textContent = "এখনো কোনো টার্গেট নেই — নিচে যোগ করুন।";
+    box.appendChild(p); return;
+  }
+  targets.forEach(t => {
+    const total = (t.total != null) ? Number(t.total)||0
+      : (Number(t.shoe)||0) + (Number(t.egg)||0) + (Number(t.bottle)||0) + (Number(t.gobor)||0);
+    const row = document.createElement("div");
+    row.className = "trow" + (t.active === false ? " inactive" : "");
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb"; thumb.innerHTML = thumbHTML(t);
+
+    const info = document.createElement("div"); info.className = "info";
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = t.name || t.id;
+    if (todayId && t.id === todayId){
+      const tag = document.createElement("span");
+      tag.className = "today-tag"; tag.textContent = "  আজকের টার্গেট 🔥";
+      nm.appendChild(tag);
+    }
+    const counts = document.createElement("div"); counts.className = "counts";
+    counts.textContent = `👞 ${BN(t.shoe)} · 🥚 ${BN(t.egg)} · 🍾 ${BN(t.bottle)} · 💩 ${BN(t.gobor)} · মোট ${BN(total)} বার`;
+    const acts = document.createElement("div"); acts.className = "acts";
+
+    const sw = document.createElement("label"); sw.className = "switch";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = t.active !== false;
+    cb.onchange = async () => {
+      cb.disabled = true;
+      const d = await adminApi("admin_update_target", {id: t.id, active: cb.checked});
+      cb.disabled = false;
+      if (d && d.ok){ toast(cb.checked ? "চালু করা হয়েছে ✅" : "বন্ধ করা হয়েছে"); refresh(); }
+      else { cb.checked = !cb.checked; showError($("listErr"), (d && d.error) || "হালনাগাদ হয়নি"); }
+    };
+    sw.appendChild(cb); sw.appendChild(document.createTextNode("চালু"));
+
+    const todayBtn = document.createElement("button");
+    todayBtn.className = "btn ghost small"; todayBtn.textContent = "আজকের টার্গেট করুন";
+    todayBtn.onclick = async () => {
+      const d = await adminApi("admin_set_today", {id: t.id});
+      if (d && d.ok){ toast("আজকের টার্গেট ঠিক করা হয়েছে 🔥"); refresh(); }
+      else showError($("listErr"), (d && d.error) || "হয়নি");
+    };
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "btn danger small"; resetBtn.textContent = "হিসাব রিসেট";
+    resetBtn.onclick = async () => {
+      if (!confirm(`“${t.name || t.id}”-এর সব হিসাব মুছে ফেলবেন?`)) return;
+      const d = await adminApi("admin_reset", {id: t.id});
+      if (d && d.ok){ toast("হিসাব রিসেট হয়েছে ✅"); refresh(); }
+      else showError($("listErr"), (d && d.error) || "রিসেট হয়নি");
+    };
+
+    acts.appendChild(sw); acts.appendChild(todayBtn); acts.appendChild(resetBtn);
+    info.appendChild(nm); info.appendChild(counts); info.appendChild(acts);
+    row.appendChild(thumb); row.appendChild(info);
+    box.appendChild(row);
+  });
+}
+$("resetAllBtn").onclick = async () => {
+  if (!confirm("সব টার্গেটের সব হিসাব মুছে ফেলবেন? এটা ফেরানো যাবে না।")) return;
+  const d = await adminApi("admin_reset", {id: ""});
+  if (d && d.ok){ toast("সব হিসাব রিসেট হয়েছে ✅"); refresh(); }
+  else showError($("listErr"), (d && d.error) || "রিসেট হয়নি");
+};
+
+/* add target: photo upload downscaled to <= ~40KB data URL */
+function downscalePhoto(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const LIMIT = 40000;
+      for (const maxDim of [600, 480, 360, 270, 200]){
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d");
+        g.fillStyle = "#f3e5cf"; g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        for (let q = 0.85; q >= 0.3; q -= 0.1){
+          const dataUrl = c.toDataURL("image/jpeg", q);
+          if (dataUrl.length <= LIMIT) return resolve(dataUrl);
+        }
+      }
+      reject(new Error("ছবিটা ৪০KB-এর মধ্যে ছোট করা গেল না — অন্য ছবি দিন বা URL ব্যবহার করুন"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("ছবিটা পড়া গেল না")); };
+    img.src = url;
+  });
+}
+$("addPhotoFile").onchange = async e => {
+  const f = e.target.files[0];
+  const preview = $("addPhotoPreview"), errEl = $("addErr");
+  addPhotoDataUrl = ""; preview.classList.remove("on"); showError(errEl, "");
+  if (!f) return;
+  try{
+    addPhotoDataUrl = await downscalePhoto(f);
+    $("addPhotoPreviewImg").src = addPhotoDataUrl;
+    $("addPhotoSize").textContent =
+      `ছবি তৈরি ✅ আকার প্রায় ${BN(Math.round(addPhotoDataUrl.length / 1024))}KB (সীমা ~৪০KB)`;
+    preview.classList.add("on");
+  }catch(err){
+    showError(errEl, err.message || "ছবি তৈরি করা গেল না");
+    e.target.value = "";
+  }
+};
+$("addBtn").onclick = async () => {
+  const name = $("addName").value.trim();
+  const photo = addPhotoDataUrl || $("addPhotoUrl").value.trim();
+  const errEl = $("addErr"); showError(errEl, ""); $("addMsg").textContent = "";
+  if (!name){ showError(errEl, "টার্গেটের নাম দিন"); return; }
+  const btn = $("addBtn"); btn.disabled = true;
+  const d = await adminApi("admin_add_target", {name, photo});
+  btn.disabled = false;
+  if (d && d.ok){
+    $("addMsg").textContent = "টার্গেট যোগ হয়েছে ✅";
+    toast("টার্গেট যোগ হয়েছে ✅");
+    $("addName").value = ""; $("addPhotoUrl").value = ""; $("addPhotoFile").value = "";
+    addPhotoDataUrl = ""; $("addPhotoPreview").classList.remove("on");
+    refresh();
+  } else {
+    showError(errEl, (d && d.error) || "টার্গেট যোগ হয়নি");
+  }
+};
+$("changePwBtn").onclick = async () => {
+  const oldPw = $("oldPassword").value, newPw = $("newPassword").value;
+  const errEl = $("pwErr"); showError(errEl, ""); $("pwMsg").textContent = "";
+  if (!oldPw || !newPw){ showError(errEl, "পুরনো ও নতুন — দুটো পাসওয়ার্ডই দিন"); return; }
+  const btn = $("changePwBtn"); btn.disabled = true;
+  const d = await adminApi("admin_change_password",
+    {old_password: oldPw, new_password: newPw});
+  btn.disabled = false;
+  if (d && d.ok){
+    $("pwMsg").textContent = "পাসওয়ার্ড বদলে গেছে ✅";
+    toast("পাসওয়ার্ড বদলে গেছে ✅");
+    $("oldPassword").value = ""; $("newPassword").value = "";
+  } else {
+    showError(errEl, (d && d.error) || "পাসওয়ার্ড বদলানো হয়নি");
+  }
+};
+
+if (token){ showPanel(true); refresh(); }
+else showPanel(false);
+</script>
+</body>
+</html>

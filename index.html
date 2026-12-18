@@ -57,6 +57,20 @@
     55%{transform:translateX(-50%) rotate(-3.4deg)}80%{transform:translateX(-50%) rotate(.6deg)}}
   .splats{position:absolute;inset:0;pointer-events:none;z-index:4}
   .splat{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+  .expr{position:absolute;inset:0;z-index:5;pointer-events:none;opacity:0;transition:opacity .18s}
+  .expr.on{opacity:1}
+  .expr svg{width:100%;height:100%;display:block;overflow:visible}
+  .tear{animation:tearDrop .55s ease-in infinite}
+  .tear.t2{animation-delay:.18s}.tear.t3{animation-delay:.32s}
+  @keyframes tearDrop{0%{transform:translateY(0);opacity:0}25%{opacity:1}100%{transform:translateY(46px);opacity:0}}
+  .dizzy-stars{transform-origin:50% 30%;animation:starSpin 1.1s linear infinite}
+  @keyframes starSpin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .mouth-wob{transform-origin:50% 62%;animation:mouthWob .18s ease-in-out infinite alternate}
+  @keyframes mouthWob{from{transform:rotate(-4deg) scaleX(.94)}to{transform:rotate(4deg) scaleX(1.06)}}
+  .frame.squash{animation:squash .38s}
+  @keyframes squash{0%,100%{transform:translateX(-50%) rotate(-1.2deg) scale(1,1)}
+    35%{transform:translateX(-50%) rotate(-1.2deg) scale(1.07,.88)}
+    65%{transform:translateX(-50%) rotate(-1.2deg) scale(.96,1.05)}}
   .nameplate{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;white-space:nowrap;
     background:rgba(20,11,6,.82);border:1px solid #8a5a33;color:#ffd166;border-radius:999px;
     padding:5px 14px;font-size:14px;font-weight:700;max-width:94%;overflow:hidden;text-overflow:ellipsis}
@@ -101,15 +115,14 @@
   .share:active{transform:translateY(1px)}
   footer{margin-top:18px;text-align:center}
   footer .fun{font-size:12.5px;color:#d8c3a5;margin:0;line-height:1.6}
-  footer .admin-link{display:inline-block;margin-top:6px;font-size:11px;color:#8a7154;text-decoration:none}
-  /* weapon bar */
+    /* weapon bar */
   .weapons{position:fixed;left:0;right:0;bottom:0;z-index:20;
     background:rgba(23,13,8,.94);backdrop-filter:blur(8px);border-top:1px solid #4a2f1c;
     padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
-  .weapons-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:8px}
+  .weapons-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1fr 1.3fr;gap:8px}
   .wpn{border:2px solid #4a2f1c;background:#2a1a10;color:#f5ead9;border-radius:14px;padding:7px 2px 6px;
     cursor:pointer;font-family:inherit;text-align:center}
-  .wpn .ic{font-size:24px;line-height:1.1;display:block}
+  .wpn .ic{font-size:22px;line-height:1.1;display:block}
   .wpn .tx{font-size:12px;font-weight:700}
   .wpn.sel{border-color:#ffd166;background:#3d2510;box-shadow:0 0 0 2px rgba(255,209,102,.3)}
   .throw{border:none;border-radius:14px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;
@@ -121,49 +134,7 @@
     font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
     max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.5)}
   .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
-  /* admin */
-  #adminView{display:none}
-  body.admin #adminView{display:block}
-  body.admin #gameView,body.admin .weapons{display:none}
-  body.admin .wrap{padding-bottom:40px}
-  .admin-card{background:#241610;border:1px solid #4a2f1c;border-radius:16px;padding:14px;margin-top:12px}
-  .admin-card h2{font-size:15px;margin:0 0 10px;color:#ffd166}
-  .admin-card label{display:block;font-size:12px;color:#d8c3a5;margin:10px 0 4px;font-weight:700}
-  .admin-card input[type=text],.admin-card input[type=password],.admin-card input[type=url]{
-    width:100%;padding:10px 12px;border-radius:10px;border:1px solid #6b4a2f;background:#17100c;
-    color:#f5ead9;font-size:14px;font-family:inherit}
-  .admin-card input[type=file]{width:100%;font-size:12.5px;color:#d8c3a5;padding:6px 0}
-  .btn{display:inline-block;padding:10px 16px;border:none;border-radius:12px;cursor:pointer;
-    background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:14px;font-weight:800;font-family:inherit}
-  .btn:active{transform:translateY(1px)}
-  .btn.ghost{background:#2a1a10;color:#ffd166;border:1px solid #6b4a2f}
-  .btn.danger{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff}
-  .btn.small{padding:6px 10px;font-size:12px;border-radius:9px}
-  .btn[disabled]{opacity:.55;cursor:default}
-  .admin-err{display:none;margin-top:10px;font-size:12.5px;color:#fca5a5;line-height:1.5}
-  .admin-err.on{display:block}
-  .admin-msg{margin-top:10px;font-size:12.5px;color:#a7e8b0;line-height:1.5}
-  .back-link{display:inline-block;margin-top:12px;font-size:13px;color:#ffd166;text-decoration:none;font-weight:700}
-  .trow{display:flex;gap:10px;padding:10px 0;border-top:1px solid #3a2415}
-  .trow:first-of-type{border-top:none}
-  .trow .thumb{flex:0 0 46px;width:46px;height:56px;border-radius:8px;overflow:hidden;background:#f3e5cf}
-  .trow .thumb svg,.trow .thumb img{width:100%;height:100%;display:block;object-fit:cover}
-  .trow .info{flex:1;min-width:0}
-  .trow .nm{font-size:13.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.35}
-  .trow .counts{font-size:11.5px;color:#cbb391;margin-top:2px;line-height:1.5}
-  .trow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center}
-  .trow .today-tag{font-size:10.5px;font-weight:800;color:#ffb020}
-  .trow.inactive{opacity:.55}
-  .switch{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d8c3a5;font-weight:700;cursor:pointer}
-  .switch input{width:17px;height:17px;accent-color:#f59e0b;margin:0}
-  .photo-preview{display:none;margin-top:8px;align-items:center;gap:10px}
-  .photo-preview.on{display:flex}
-  .photo-preview img{width:52px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #6b4a2f}
-  .photo-preview .sz{font-size:11.5px;color:#cbb391;line-height:1.5}
-  .admin-top{display:flex;align-items:center;gap:8px}
-  .admin-top h2{margin:0}
-  .admin-top .btn{margin-left:auto}
-  @media (prefers-reduced-motion:reduce){.scene.shake,.frame.wobble{animation:none}}
+  @media (prefers-reduced-motion:reduce){.scene.shake,.frame.wobble,.frame.squash,.tear,.dizzy-stars,.mouth-wob{animation:none}}
 </style>
 </head>
 <body>
@@ -195,6 +166,7 @@
     <div class="frame" id="frame">
       <div class="face" id="faceBox"></div>
       <div class="splats" id="splatBox"></div>
+      <div class="expr" id="exprBox" aria-hidden="true"></div>
     </div>
     <div class="nameplate" id="nameplate"></div>
   </div>
@@ -215,72 +187,9 @@
 
   <footer>
     <p class="fun">শুধু মজার জন্য — বাস্তবে কাউকে মারবেন না 😄</p>
-    <a class="admin-link" href="#admin">Admin</a>
   </footer>
   </div>
 
-  <!-- ================= ADMIN ================= -->
-  <div id="adminView">
-    <header>
-      <div>
-        <h1>অ্যাডমিন প্যানেল 🔐</h1>
-        <p class="tag">জুতা মারো — টার্গেট ও হিসাব পরিচালনা</p>
-      </div>
-    </header>
-    <p class="mode-note" id="adminModeNote" style="margin-top:12px"></p>
-
-    <div class="admin-card" id="adminLoginCard">
-      <h2>লগইন</h2>
-      <label for="adminPassword">পাসওয়ার্ড</label>
-      <input type="password" id="adminPassword" autocomplete="current-password" placeholder="অ্যাডমিন পাসওয়ার্ড দিন">
-      <div style="margin-top:14px"><button class="btn" id="adminLoginBtn">লগইন করুন</button></div>
-      <p class="admin-err" id="adminLoginErr"></p>
-    </div>
-
-    <div id="adminPanel" style="display:none">
-      <div class="admin-card">
-        <div class="admin-top">
-          <h2>🎯 টার্গেট তালিকা</h2>
-          <button class="btn ghost small" id="adminLogoutBtn">লগআউট</button>
-        </div>
-        <div id="adminTargetList"></div>
-        <p class="admin-err" id="adminListErr"></p>
-        <div style="margin-top:12px">
-          <button class="btn danger small" id="adminResetAllBtn">সব হিসাব রিসেট করুন</button>
-        </div>
-      </div>
-
-      <div class="admin-card">
-        <h2>➕ নতুন টার্গেট যোগ করুন</h2>
-        <label for="addName">নাম</label>
-        <input type="text" id="addName" placeholder="যেমন: দুর্নীতিবাজ কাকা">
-        <label for="addPhotoUrl">ছবির লিংক (URL) — ঐচ্ছিক</label>
-        <input type="url" id="addPhotoUrl" placeholder="https://…">
-        <label for="addPhotoFile">অথবা ছবি আপলোড করুন (ছোট করে পাঠানো হবে)</label>
-        <input type="file" id="addPhotoFile" accept="image/*">
-        <div class="photo-preview" id="addPhotoPreview">
-          <img id="addPhotoPreviewImg" alt="ছবির প্রিভিউ">
-          <div class="sz" id="addPhotoSize"></div>
-        </div>
-        <div style="margin-top:14px"><button class="btn" id="adminAddBtn">টার্গেট যোগ করুন</button></div>
-        <p class="admin-err" id="adminAddErr"></p>
-        <p class="admin-msg" id="adminAddMsg"></p>
-      </div>
-
-      <div class="admin-card">
-        <h2>🔑 পাসওয়ার্ড বদলান</h2>
-        <label for="oldPassword">পুরনো পাসওয়ার্ড</label>
-        <input type="password" id="oldPassword" autocomplete="current-password">
-        <label for="newPassword">নতুন পাসওয়ার্ড</label>
-        <input type="password" id="newPassword" autocomplete="new-password">
-        <div style="margin-top:14px"><button class="btn" id="adminChangePwBtn">পাসওয়ার্ড বদলান</button></div>
-        <p class="admin-err" id="adminPwErr"></p>
-        <p class="admin-msg" id="adminPwMsg"></p>
-      </div>
-    </div>
-
-    <a class="back-link" href="#" id="backToGame">← খেলায় ফিরুন</a>
-  </div>
 </div>
 
 <div class="weapons">
@@ -288,6 +197,7 @@
     <button class="wpn sel" data-w="shoe"><span class="ic">👞</span><span class="tx">জুতা</span></button>
     <button class="wpn" data-w="egg"><span class="ic">🥚</span><span class="tx">ডিম</span></button>
     <button class="wpn" data-w="bottle"><span class="ic">🍾</span><span class="tx">বোতল</span></button>
+    <button class="wpn" data-w="gobor"><span class="ic">💩</span><span class="tx">গোবর</span></button>
     <button class="throw" id="throwBtn">মারুন! 💥</button>
   </div>
 </div>
@@ -339,9 +249,9 @@ const GENERIC_FACE = {name:"টার্গেট",bg:"#e7d8bd",skin:"#e0a878",s
 /* ---------- state ---------- */
 function newTarget(id, name, photo, fromBackend){
   return { id, name, photo: photo || "", fromBackend: !!fromBackend,
-           server: {shoe:0, egg:0, bottle:0, total:0},   // last counts from backend
+           server: {shoe:0, egg:0, bottle:0, gobor:0, total:0},   // last counts from backend
            extra: 0,                                       // my hits not yet in server counts
-           mine: {shoe:0, egg:0, bottle:0},                // my hits this session
+           mine: {shoe:0, egg:0, bottle:0, gobor:0},                // my hits this session
            splats: [], imgURL: null };
 }
 function placeholderTargets(){
@@ -359,9 +269,9 @@ let todayTargetId = "";
 let todayPicked = false;        // auto-select today's target only once
 const pending = new Map();      // "targetId|weapon" -> count, not yet sent
 
-const scene = $("scene"), frame = $("frame"), faceBox = $("faceBox"), splatBox = $("splatBox");
+const scene = $("scene"), frame = $("frame"), faceBox = $("faceBox"), splatBox = $("splatBox"), exprBox = $("exprBox");
 
-const mineOf = t => t.mine.shoe + t.mine.egg + t.mine.bottle;
+const mineOf = t => t.mine.shoe + t.mine.egg + t.mine.bottle + t.mine.gobor;
 const shownOf = t => (backendOk && t.fromBackend) ? t.server.total + t.extra : mineOf(t);
 const shownTotal = () => backendOk
   ? serverTotal + targets.reduce((s,t) => s + (t.fromBackend ? t.extra : 0), 0)
@@ -393,11 +303,11 @@ function toast(msg){
 
 /* ---------- stats / targets sync ---------- */
 function setModeNote(){
-  const note = $("modeNote"), anote = $("adminModeNote");
+  const note = $("modeNote");
   let text = "";
   if (DEMO) text = "ডেমো মোড — সার্ভার যুক্ত নয়";
   else if (!backendOk) text = "সার্ভারে যুক্ত হওয়ার চেষ্টা চলছে…";
-  [note, anote].forEach(el => { el.textContent = text; el.classList.toggle("on", !!text); });
+  note.textContent = text; note.classList.toggle("on", !!text);
 }
 function applyStats(d){
   backendOk = true;
@@ -416,9 +326,9 @@ function applyStats(d){
       t.photo = st.photo || "";
       t.fromBackend = true;
       t.server = { shoe: Number(st.shoe)||0, egg: Number(st.egg)||0,
-                   bottle: Number(st.bottle)||0,
+                   bottle: Number(st.bottle)||0, gobor: Number(st.gobor)||0,
                    total: (st.total != null) ? Number(st.total)||0
-                          : (Number(st.shoe)||0)+(Number(st.egg)||0)+(Number(st.bottle)||0) };
+                          : (Number(st.shoe)||0)+(Number(st.egg)||0)+(Number(st.bottle)||0)+(Number(st.gobor)||0) };
       // server counts now include everything already flushed; keep only unsent hits as extra
       t.extra = pendingCountFor(t.id);
       return t;
@@ -536,6 +446,10 @@ function splatHTML(s){
   if(s.w==="egg") return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:64px" viewBox="0 0 100 100">
     <path d="M50 6 q14 22 30 26 q24 8 12 26 q-8 14 2 26 q-20 12 -34 2 q-16 14 -30 0 q-22 2 -18 -20 q-18 -14 -2 -28 q-6 -24 18 -26 q8 -16 22 -6z"
     fill="#fff7e8" opacity=".92"/><circle cx="50" cy="52" r="17" fill="#f59e0b"/><circle cx="44" cy="46" r="6" fill="#fbbf24"/></svg>`;
+  if(s.w==="gobor") return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:70px" viewBox="0 0 100 100">
+    <path d="M50 8 q16 18 32 22 q26 10 12 28 q-6 16 4 28 q-22 14 -36 2 q-18 14 -32 -2 q-24 0 -18 -22 q-18 -16 -2 -30 q-4 -24 20 -24 q8 -14 20 -2z"
+    fill="#6b4423" opacity=".95"/><circle cx="38" cy="42" r="7" fill="#8a5a33"/><circle cx="62" cy="58" r="9" fill="#54331a"/>
+    <circle cx="52" cy="34" r="5" fill="#7c4f28"/><path d="M30 78 q4 12 -2 18 M72 76 q6 10 2 18" stroke="#6b4423" stroke-width="7" stroke-linecap="round" fill="none"/></svg>`;
   if(s.w==="bottle") return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:74px" viewBox="0 0 100 100">
     <g stroke="#d9f99d" stroke-width="3" stroke-linecap="round" opacity=".95">
     <path d="M50 50 L50 6M50 50 L86 22M50 50 L94 56M50 50 L72 90M50 50 L30 92M50 50 L8 62M50 50 L16 24"/>
@@ -608,6 +522,12 @@ function playSound(w){
       g.gain.setValueAtTime(.7, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .2);
       o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .22); noiseBurst(.12, 500, "lowpass", .25); }
     else if (w === "egg"){ noiseBurst(.28, 900, "lowpass", .55); }
+    else if (w === "gobor"){ noiseBurst(.34, 420, "lowpass", .65);
+      const ac = audio(), o = ac.createOscillator(), g = ac.createGain();
+      o.type = "sine"; o.frequency.setValueAtTime(220, ac.currentTime);
+      o.frequency.exponentialRampToValueAtTime(60, ac.currentTime + .3);
+      g.gain.setValueAtTime(.35, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .32);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .34); }
     else { noiseBurst(.3, 5200, "highpass", .3);
       [3200, 4100, 2600].forEach((fr, i) => { const ac = audio(), o = ac.createOscillator(), g = ac.createGain();
         o.type = "triangle"; o.frequency.value = fr; const t = ac.currentTime + i * .05;
@@ -622,6 +542,7 @@ const WEAPONS = {
   shoe:  {icon:"👞", label:"জুতা",  react:["ধপাস! 👞","উফ্! লাগলো!","আরেকটা মারুন!","মুখে লাগলো! 😂","সাবাস! 🎯"]},
   egg:   {icon:"🥚", label:"ডিম",   react:["চটচটে ডিম! 🍳","হলুদ মুখ! 😆","ডিম ভাজি হয়ে গেল!","আরো ডিম মারুন!"]},
   bottle:{icon:"🍾", label:"বোতল", react:["ঝনঝন! 🍾","ভেঙে গেল!","কী আওয়াজ! 😱","আরেক বোতল!"]},
+  gobor: {icon:"💩", label:"গোবর", react:["গোবরে মাখামাখি! 💩","ইস্! গন্ধ! 🤢","কাঁদছে! 😭","আরো গোবর মারুন!"]},
 };
 function popText(x, y, text){
   const el = document.createElement("div"); el.className = "reaction"; el.textContent = text;
@@ -631,6 +552,28 @@ function popText(x, y, text){
               {transform:"translate(-50%,-170%) scale(1)",opacity:0}],
              {duration:1100, easing:"ease-out"}).onfinish = () => el.remove();
 }
+
+/* ---------- hit expression overlay ---------- */
+let exprTimer = null;
+function showExpression(level){
+  const tears = [34,66].map(cx => [0,1,2].map(i =>
+    `<path class="tear t${i+1}" d="M${cx} ${118+i*4} q7 14 0 22 q-7 -8 0 -22z" fill="#38bdf8" opacity=".95"/>`).join("")).join("");
+  const stars = level >= 2 ? `<g class="dizzy-stars" font-size="26">
+    <text x="18" y="52">⭐</text><text x="88" y="26">💫</text><text x="158" y="52">⭐</text></g>` : "";
+  const eyes = level >= 3
+    ? `<g stroke="#241610" stroke-width="6" stroke-linecap="round">
+       <path d="M58 92 l18 18 M76 92 l-18 18"/><path d="M124 92 l18 18 M142 92 l-18 18"/></g>`
+    : `<g fill="none" stroke="#241610" stroke-width="5" stroke-linecap="round">
+       <path d="M56 100 q11 -12 22 0"/><path d="M122 100 q11 -12 22 0"/></g>`;
+  const mouth = level >= 3
+    ? `<ellipse cx="100" cy="152" rx="13" ry="17" fill="#7c2d12"/>`
+    : `<path class="mouth-wob" d="M72 158 q9 -11 18 0 q9 11 18 0 q9 -11 18 0" fill="none"
+         stroke="#8a3b2e" stroke-width="6" stroke-linecap="round"/>`;
+  exprBox.innerHTML = `<svg viewBox="0 0 200 240">${stars}${eyes}${tears}${mouth}</svg>`;
+  exprBox.classList.add("on");
+  clearTimeout(exprTimer);
+  exprTimer = setTimeout(() => exprBox.classList.remove("on"), level >= 3 ? 1400 : 950);
+}
 function impact(x, y, w){
   const fr = frame.getBoundingClientRect(), sr = scene.getBoundingClientRect();
   const fx = Math.min(92, Math.max(8, (x - (fr.left - sr.left)) / fr.width * 100));
@@ -639,7 +582,8 @@ function impact(x, y, w){
   if (current.splats.length > 14) current.splats.shift();
   splatBox.innerHTML = current.splats.map(s => splatHTML(s)).join("");
   scene.classList.remove("shake"); void scene.offsetWidth; scene.classList.add("shake");
-  frame.classList.remove("wobble"); void frame.offsetWidth; frame.classList.add("wobble");
+  frame.classList.remove("wobble","squash"); void frame.offsetWidth; frame.classList.add("wobble","squash");
+  showExpression(combo >= 8 ? 3 : combo >= 4 ? 2 : 1);
   playSound(w);
   const reacts = WEAPONS[w].react;
   popText(x, Math.max(56, y - 70), reacts[Math.floor(Math.random() * reacts.length)]);
@@ -683,8 +627,62 @@ $("throwBtn").onclick = () => {
           fr.top - sr.top + fr.height * (.25 + Math.random() * .4));
 };
 
-/* ---------- share card ---------- */
-$("shareBtn").onclick = async () => {
+/* ---------- share card (photo + splats, counts consistent) ---------- */
+function loadCardImage(src, useCors){
+  return new Promise(resolve => {
+    const img = new Image();
+    if (useCors) img.crossOrigin = "anonymous";
+    img.onload = () => resolve(img);
+    img.onerror = () => resolve(null);
+    img.src = src;
+  });
+}
+async function cardFaceImage(t){
+  if (t.imgURL) return loadCardImage(t.imgURL, false);              // own photo (device only)
+  if (t.photo){
+    const isData = t.photo.indexOf("data:") === 0;
+    const img = await loadCardImage(t.photo, !isData);
+    if (img) return img;                                            // else fall through to cartoon
+  }
+  const svg = faceSVG(PLACEHOLDER_FACES[t.id] || GENERIC_FACE);
+  return loadCardImage("data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg), false);
+}
+function drawCardSplat(g, s, fx, fy, fw, fh){
+  const x = fx + s.x/100*fw, y = fy + s.y/100*fh;
+  g.save(); g.translate(x, y);
+  if (s.w === "egg"){
+    g.fillStyle = "rgba(255,247,232,.94)";
+    g.beginPath(); g.ellipse(0, 0, 52, 44, .4, 0, 7); g.fill();
+    g.fillStyle = "#f59e0b"; g.beginPath(); g.arc(0, 2, 24, 0, 7); g.fill();
+    g.fillStyle = "#fbbf24"; g.beginPath(); g.arc(-8, -6, 9, 0, 7); g.fill();
+  } else if (s.w === "gobor"){
+    g.fillStyle = "rgba(107,68,35,.96)";
+    g.beginPath(); g.ellipse(0, 0, 56, 48, -.3, 0, 7); g.fill();
+    g.fillStyle = "#54331a"; g.beginPath(); g.arc(14, 10, 15, 0, 7); g.fill();
+    g.fillStyle = "#8a5a33"; g.beginPath(); g.arc(-16, -12, 11, 0, 7); g.fill();
+    g.strokeStyle = "#6b4423"; g.lineWidth = 11; g.lineCap = "round";
+    g.beginPath(); g.moveTo(-24, 34); g.lineTo(-30, 66); g.moveTo(26, 32); g.lineTo(32, 62); g.stroke();
+  } else if (s.w === "bottle"){
+    g.strokeStyle = "rgba(217,249,157,.95)"; g.lineWidth = 5; g.lineCap = "round";
+    for (let i = 0; i < 7; i++){
+      const a = i/7*Math.PI*2;
+      g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a)*62, Math.sin(a)*62); g.stroke();
+    }
+    g.fillStyle = "#ecfccb"; g.beginPath(); g.arc(0, 0, 10, 0, 7); g.fill();
+  } else {
+    g.fillStyle = "rgba(250,204,21,.92)";
+    g.beginPath();
+    for (let i = 0; i < 10; i++){
+      const a = i/10*Math.PI*2 - Math.PI/2, r = i % 2 ? 24 : 54;
+      g[i ? "lineTo" : "moveTo"](Math.cos(a)*r, Math.sin(a)*r);
+    }
+    g.closePath(); g.fill();
+    g.fillStyle = "#ef4444"; g.beginPath(); g.arc(0, 0, 17, 0, 7); g.fill();
+  }
+  g.restore();
+}
+async function buildShareCard(){
+  const t = current;
   const c = document.createElement("canvas"); c.width = c.height = 1080;
   const g = c.getContext("2d");
   const grad = g.createRadialGradient(540, 300, 80, 540, 540, 900);
@@ -694,19 +692,48 @@ $("shareBtn").onclick = async () => {
   for (let y = 0; y < 1080; y += 86){ g.beginPath(); g.moveTo(0,y); g.lineTo(1080,y); g.stroke(); }
   for (let x = 0; x < 1080; x += 170){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,1080); g.stroke(); }
   g.textAlign = "center";
-  g.fillStyle = "#ffd166"; g.font = "800 92px 'Noto Sans Bengali',sans-serif";
-  g.fillText("জুতা মারো 👞", 540, 150);
-  g.font = "150px sans-serif"; g.fillText("👞💥", 540, 360);
-  const mine = mineOf(current);
-  g.fillStyle = "#fff7e8"; g.font = "800 64px 'Noto Sans Bengali',sans-serif";
-  g.fillText(`আমি ${current.name}-কে`, 540, 540);
-  g.fillStyle = "#ffd166"; g.font = "800 110px 'Noto Sans Bengali',sans-serif";
-  g.fillText(`${BN(Math.max(mine, myTotal))}টা মেরেছি!`, 540, 680);
-  g.fillStyle = "#f5ead9"; g.font = "600 46px 'Noto Sans Bengali',sans-serif";
-  g.fillText(`👞 জুতা ${BN(current.mine.shoe)} · 🥚 ডিম ${BN(current.mine.egg)} · 🍾 বোতল ${BN(current.mine.bottle)}`, 540, 790);
-  g.font = "700 52px 'Noto Sans Bengali',sans-serif"; g.fillStyle = "#ffd166";
-  g.fillText("আপনিও মারুন — রাগ ঝাড়ুন! 😂", 540, 930);
-  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  g.fillStyle = "#ffd166"; g.font = "800 84px 'Noto Sans Bengali',sans-serif";
+  g.fillText("জুতা মারো 👞", 540, 112);
+  // framed photo with splats
+  const fx = 320, fy = 150, fw = 440, fh = 500;
+  g.save();
+  g.shadowColor = "rgba(0,0,0,.55)"; g.shadowBlur = 34; g.shadowOffsetY = 14;
+  g.fillStyle = "#5a3418"; g.fillRect(fx - 18, fy - 18, fw + 36, fh + 36);
+  g.restore();
+  g.fillStyle = "#f3e5cf"; g.fillRect(fx, fy, fw, fh);
+  const img = await cardFaceImage(t);
+  if (img){
+    const scale = Math.max(fw / img.naturalWidth, fh / img.naturalHeight);
+    const dw = img.naturalWidth * scale, dh = img.naturalHeight * scale;
+    g.save(); g.beginPath(); g.rect(fx, fy, fw, fh); g.clip();
+    try{ g.drawImage(img, fx + (fw - dw)/2, fy + (fh - dh)/2, dw, dh); }catch(e){}
+    t.splats.forEach(s => drawCardSplat(g, s, fx, fy, fw, fh));
+    g.restore();
+  }
+  const mine = mineOf(t);   // headline == breakdown sum, always
+  g.fillStyle = "#fff7e8"; g.font = "800 58px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`আমি ${t.name}-কে`, 540, 748);
+  g.fillStyle = "#ffd166"; g.font = "800 104px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`${BN(mine)}টা মেরেছি!`, 540, 862);
+  g.fillStyle = "#f5ead9"; g.font = "600 42px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`জুতা ${BN(t.mine.shoe)} · ডিম ${BN(t.mine.egg)} · বোতল ${BN(t.mine.bottle)} · গোবর ${BN(t.mine.gobor)}`, 540, 938);
+  g.font = "700 48px 'Noto Sans Bengali',sans-serif"; g.fillStyle = "#ffd166";
+  g.fillText("আপনিও মারুন — রাগ ঝাড়ুন! 😂", 540, 1022);
+  return c;
+}
+$("shareBtn").onclick = async () => {
+  let c;
+  try{ c = await buildShareCard(); }
+  catch(e){ toast("কার্ড বানানো গেল না — আবার চেষ্টা করুন"); return; }
+  if (new URLSearchParams(location.search).get("demo") === "share"){
+    const prev = document.createElement("img");
+    prev.src = c.toDataURL("image/png"); prev.alt = "শেয়ার কার্ড প্রিভিউ";
+    prev.style.cssText = "width:100%;border-radius:16px;margin-top:12px;display:block";
+    $("shareBtn").after(prev); return;
+  }
+  let blob = null;
+  try{ blob = await new Promise(r => c.toBlob(r, "image/png")); }catch(e){}
+  if (!blob){ toast("কার্ড বানানো গেল না — আবার চেষ্টা করুন"); return; }
   const file = new File([blob], "juta-maro-score.png", {type:"image/png"});
   if (navigator.canShare && navigator.canShare({files:[file]})){
     try{ await navigator.share({files:[file], title:"জুতা মারো 👞"}); return; }catch(e){}
@@ -715,252 +742,20 @@ $("shareBtn").onclick = async () => {
   a.download = "juta-maro-score.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 };
 
-/* ================= ADMIN ================= */
-let adminToken = sessionStorage.getItem("juta_admin_token") || "";
-let adminTargets = [], adminTodayId = "";
-let addPhotoDataUrl = "";   // downscaled upload, takes precedence over URL input
-
-function adminError(el, msg){
-  el.textContent = msg || ""; el.classList.toggle("on", !!msg);
-  if (msg) toast(msg);
-}
-async function adminApi(action, payload){
-  if (DEMO) return {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
-  try{ return await api(action, Object.assign({token: adminToken}, payload || {})); }
-  catch(e){ return {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
-}
-function showAdminPanel(loggedIn){
-  $("adminLoginCard").style.display = loggedIn ? "none" : "";
-  $("adminPanel").style.display = loggedIn ? "" : "none";
-}
-async function adminLogin(){
-  const pw = $("adminPassword").value;
-  const errEl = $("adminLoginErr"); adminError(errEl, "");
-  if (!pw){ adminError(errEl, "পাসওয়ার্ড দিন"); return; }
-  const btn = $("adminLoginBtn"); btn.disabled = true;
-  let d;
-  if (DEMO) d = {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
-  else {
-    try{ d = await api("admin_login", {password: pw}); }
-    catch(e){ d = {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
-  }
-  btn.disabled = false;
-  if (d && d.ok && d.token){
-    adminToken = d.token;
-    sessionStorage.setItem("juta_admin_token", adminToken);
-    $("adminPassword").value = "";
-    showAdminPanel(true);
-    toast("লগইন হয়েছে ✅");
-    adminRefresh();
-  } else {
-    adminError(errEl, (d && d.error) || "লগইন হয়নি — পাসওয়ার্ড ঠিক আছে তো?");
-  }
-}
-$("adminLoginBtn").onclick = adminLogin;
-$("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") adminLogin(); });
-$("adminLogoutBtn").onclick = () => {
-  adminToken = ""; sessionStorage.removeItem("juta_admin_token");
-  showAdminPanel(false); toast("লগআউট হয়েছে");
-};
-
-async function adminRefresh(){
-  const d = await adminApi("admin_list");
-  if (d && d.ok){
-    adminTargets = Array.isArray(d.targets) ? d.targets : [];
-    adminTodayId = d.today_target_id || "";
-    adminError($("adminListErr"), "");
-    renderAdminList();
-  } else {
-    adminError($("adminListErr"), (d && d.error) || "তালিকা আনা যায়নি");
-    if (d && /token|login|auth|session/i.test(d.error || "")){
-      adminToken = ""; sessionStorage.removeItem("juta_admin_token");
-      showAdminPanel(false);
-    }
-  }
-}
-function adminThumbHTML(t){
-  if (t.photo) return `<img src="${esc(t.photo)}" alt="">`;
-  return faceSVG(PLACEHOLDER_FACES[t.id] || GENERIC_FACE);
-}
-function renderAdminList(){
-  const box = $("adminTargetList");
-  box.innerHTML = "";
-  if (!adminTargets.length){
-    const p = document.createElement("p");
-    p.className = "counts"; p.style.cssText = "font-size:12.5px;color:#cbb391";
-    p.textContent = "এখনো কোনো টার্গেট নেই — নিচে যোগ করুন।";
-    box.appendChild(p); return;
-  }
-  adminTargets.forEach(t => {
-    const total = (t.total != null) ? Number(t.total)||0
-      : (Number(t.shoe)||0) + (Number(t.egg)||0) + (Number(t.bottle)||0);
-    const row = document.createElement("div");
-    row.className = "trow" + (t.active === false ? " inactive" : "");
-
-    const thumb = document.createElement("div");
-    thumb.className = "thumb"; thumb.innerHTML = adminThumbHTML(t);
-
-    const info = document.createElement("div"); info.className = "info";
-    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = t.name || t.id;
-    if (adminTodayId && t.id === adminTodayId){
-      const tag = document.createElement("span");
-      tag.className = "today-tag"; tag.textContent = "  আজকের টার্গেট 🔥";
-      nm.appendChild(tag);
-    }
-    const counts = document.createElement("div"); counts.className = "counts";
-    counts.textContent = `👞 ${BN(t.shoe)} · 🥚 ${BN(t.egg)} · 🍾 ${BN(t.bottle)} · মোট ${BN(total)} বার`;
-    const acts = document.createElement("div"); acts.className = "acts";
-
-    const sw = document.createElement("label"); sw.className = "switch";
-    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = t.active !== false;
-    cb.onchange = async () => {
-      cb.disabled = true;
-      const d = await adminApi("admin_update_target", {id: t.id, active: cb.checked});
-      cb.disabled = false;
-      if (d && d.ok){ toast(cb.checked ? "চালু করা হয়েছে ✅" : "বন্ধ করা হয়েছে"); adminRefresh(); pollStats(); }
-      else { cb.checked = !cb.checked; adminError($("adminListErr"), (d && d.error) || "হালনাগাদ হয়নি"); }
-    };
-    sw.appendChild(cb); sw.appendChild(document.createTextNode("চালু"));
-
-    const todayBtn = document.createElement("button");
-    todayBtn.className = "btn ghost small"; todayBtn.textContent = "আজকের টার্গেট করুন";
-    todayBtn.onclick = async () => {
-      const d = await adminApi("admin_set_today", {id: t.id});
-      if (d && d.ok){ toast("আজকের টার্গেট ঠিক করা হয়েছে 🔥"); adminRefresh(); pollStats(); }
-      else adminError($("adminListErr"), (d && d.error) || "হয়নি");
-    };
-
-    const resetBtn = document.createElement("button");
-    resetBtn.className = "btn danger small"; resetBtn.textContent = "হিসাব রিসেট";
-    resetBtn.onclick = async () => {
-      if (!confirm(`“${t.name || t.id}”-এর সব হিসাব মুছে ফেলবেন?`)) return;
-      const d = await adminApi("admin_reset", {id: t.id});
-      if (d && d.ok){ toast("হিসাব রিসেট হয়েছে ✅"); adminRefresh(); pollStats(); }
-      else adminError($("adminListErr"), (d && d.error) || "রিসেট হয়নি");
-    };
-
-    acts.appendChild(sw); acts.appendChild(todayBtn); acts.appendChild(resetBtn);
-    info.appendChild(nm); info.appendChild(counts); info.appendChild(acts);
-    row.appendChild(thumb); row.appendChild(info);
-    box.appendChild(row);
-  });
-}
-$("adminResetAllBtn").onclick = async () => {
-  if (!confirm("সব টার্গেটের সব হিসাব মুছে ফেলবেন? এটা ফেরানো যাবে না।")) return;
-  const d = await adminApi("admin_reset", {id: ""});
-  if (d && d.ok){ toast("সব হিসাব রিসেট হয়েছে ✅"); adminRefresh(); pollStats(); }
-  else adminError($("adminListErr"), (d && d.error) || "রিসেট হয়নি");
-};
-
-/* add target: photo upload downscaled to <= ~40KB data URL */
-function downscalePhoto(file){
-  return new Promise((resolve, reject) => {
-    const url = URL.createObjectURL(file);
-    const img = new Image();
-    img.onload = () => {
-      URL.revokeObjectURL(url);
-      const LIMIT = 40000; // data URL characters ≈ bytes
-      for (const maxDim of [600, 480, 360, 270, 200]){
-        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
-        const w = Math.max(1, Math.round(img.naturalWidth * scale));
-        const h = Math.max(1, Math.round(img.naturalHeight * scale));
-        const c = document.createElement("canvas"); c.width = w; c.height = h;
-        const g = c.getContext("2d");
-        g.fillStyle = "#f3e5cf"; g.fillRect(0, 0, w, h);
-        g.drawImage(img, 0, 0, w, h);
-        for (let q = 0.85; q >= 0.3; q -= 0.1){
-          const dataUrl = c.toDataURL("image/jpeg", q);
-          if (dataUrl.length <= LIMIT) return resolve(dataUrl);
-        }
-      }
-      reject(new Error("ছবিটা ৪০KB-এর মধ্যে ছোট করা গেল না — অন্য ছবি দিন বা URL ব্যবহার করুন"));
-    };
-    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("ছবিটা পড়া গেল না")); };
-    img.src = url;
-  });
-}
-$("addPhotoFile").onchange = async e => {
-  const f = e.target.files[0];
-  const preview = $("addPhotoPreview"), errEl = $("adminAddErr");
-  addPhotoDataUrl = ""; preview.classList.remove("on"); adminError(errEl, "");
-  if (!f) return;
-  try{
-    addPhotoDataUrl = await downscalePhoto(f);
-    $("addPhotoPreviewImg").src = addPhotoDataUrl;
-    $("addPhotoSize").textContent =
-      `ছবি তৈরি ✅ আকার প্রায় ${BN(Math.round(addPhotoDataUrl.length / 1024))}KB (সীমা ~৪০KB)`;
-    preview.classList.add("on");
-  }catch(err){
-    adminError(errEl, err.message || "ছবি তৈরি করা গেল না");
-    e.target.value = "";
-  }
-};
-$("adminAddBtn").onclick = async () => {
-  const name = $("addName").value.trim();
-  const photo = addPhotoDataUrl || $("addPhotoUrl").value.trim();
-  const errEl = $("adminAddErr"); adminError(errEl, ""); $("adminAddMsg").textContent = "";
-  if (!name){ adminError(errEl, "টার্গেটের নাম দিন"); return; }
-  const btn = $("adminAddBtn"); btn.disabled = true;
-  const d = await adminApi("admin_add_target", {name, photo});
-  btn.disabled = false;
-  if (d && d.ok){
-    $("adminAddMsg").textContent = "টার্গেট যোগ হয়েছে ✅";
-    toast("টার্গেট যোগ হয়েছে ✅");
-    $("addName").value = ""; $("addPhotoUrl").value = ""; $("addPhotoFile").value = "";
-    addPhotoDataUrl = ""; $("addPhotoPreview").classList.remove("on");
-    adminRefresh(); pollStats();
-  } else {
-    adminError(errEl, (d && d.error) || "টার্গেট যোগ হয়নি");
-  }
-};
-$("adminChangePwBtn").onclick = async () => {
-  const oldPw = $("oldPassword").value, newPw = $("newPassword").value;
-  const errEl = $("adminPwErr"); adminError(errEl, ""); $("adminPwMsg").textContent = "";
-  if (!oldPw || !newPw){ adminError(errEl, "পুরনো ও নতুন — দুটো পাসওয়ার্ডই দিন"); return; }
-  const btn = $("adminChangePwBtn"); btn.disabled = true;
-  const d = await adminApi("admin_change_password",
-    {old_password: oldPw, new_password: newPw});
-  btn.disabled = false;
-  if (d && d.ok){
-    $("adminPwMsg").textContent = "পাসওয়ার্ড বদলে গেছে ✅";
-    toast("পাসওয়ার্ড বদলে গেছে ✅");
-    $("oldPassword").value = ""; $("newPassword").value = "";
-  } else {
-    adminError(errEl, (d && d.error) || "পাসওয়ার্ড বদলানো হয়নি");
-  }
-};
-
-/* ---------- routing (#admin) ---------- */
-function applyRoute(){
-  const isAdmin = location.hash === "#admin";
-  document.body.classList.toggle("admin", isAdmin);
-  if (isAdmin){
-    setModeNote();
-    if (adminToken){ showAdminPanel(true); adminRefresh(); }
-    else showAdminPanel(false);
-  }
-}
-window.addEventListener("hashchange", applyRoute);
-$("backToGame").onclick = e => {
-  e.preventDefault();
-  history.pushState("", document.title, location.pathname + location.search);
-  applyRoute();
-};
-
 /* ---------- init ---------- */
 renderPicker();
 renderFace();
 setModeNote();
-applyRoute();
 if (!DEMO){
   pollStats();
   heartbeat();
   setInterval(pollStats, 15000);
   setInterval(heartbeat, 30000);
 }
-if (new URLSearchParams(location.search).get("demo") === "throw"){
-  weapon = "egg";
-  document.querySelectorAll(".wpn").forEach(x => x.classList.toggle("sel", x.dataset.w === "egg"));
+const demoParam = new URLSearchParams(location.search).get("demo");
+if (demoParam === "throw" || WEAPONS[demoParam]){
+  weapon = WEAPONS[demoParam] ? demoParam : "egg";
+  document.querySelectorAll(".wpn").forEach(x => x.classList.toggle("sel", x.dataset.w === weapon));
   setTimeout(() => {
     const fr = frame.getBoundingClientRect(), sr = scene.getBoundingClientRect();
     throwAt(fr.left - sr.left + fr.width/2, fr.top - sr.top + fr.height * .38);
