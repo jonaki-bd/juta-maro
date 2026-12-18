@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>জুতা মারো 👞 — রাগ ঝাড়ুন, হাসুন!</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:"Noto Sans Bengali","Hind Siliguri",system-ui,-apple-system,"Segoe UI",sans-serif;
+    background:#17100c;color:#f5ead9;min-height:100dvh;
+    background-image:radial-gradient(120% 60% at 50% 0%,#3a2417 0%,#17100c 60%);
+  }
+  .wrap{max-width:480px;margin:0 auto;padding:10px 12px 96px}
+  header{display:flex;align-items:flex-start;gap:8px}
+  h1{font-size:26px;margin:2px 0 0;line-height:1.15;color:#ffd166;text-shadow:0 2px 0 #7a3b12}
+  .tag{font-size:12.5px;color:#d8c3a5;margin:2px 0 0;line-height:1.45}
+  .mute{margin-left:auto;flex:0 0 auto;width:40px;height:40px;border-radius:50%;border:1px solid #6b4a2f;
+    background:#2a1a10;color:#ffd166;font-size:18px;cursor:pointer}
+  /* stats */
+  .stats{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:8px;margin:12px 0 10px}
+  .stat{background:#241610;border:1px solid #4a2f1c;border-radius:14px;padding:8px 6px;text-align:center;min-width:0}
+  .stat .num{font-size:19px;font-weight:800;color:#ffd166;line-height:1.1;font-variant-numeric:tabular-nums}
+  .stat .lbl{font-size:11px;color:#cbb391;margin-top:2px;line-height:1.35}
+  .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ade80;margin-right:4px;
+    box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:pulse 1.6s infinite;vertical-align:1px}
+  .dot.off{background:#8a7a63;animation:none}
+  @keyframes pulse{70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+  .mode-note{display:none;text-align:center;font-size:11.5px;color:#e8c98a;background:#2a1c0d;
+    border:1px solid #6b4a2f;border-radius:999px;padding:4px 12px;margin:0 auto 10px;width:fit-content;max-width:100%}
+  .mode-note.on{display:block}
+  /* scene */
+  .scene{position:relative;border-radius:18px;overflow:hidden;border:1px solid #4a2f1c;
+    height:372px;cursor:pointer;user-select:none;touch-action:manipulation;
+    background:
+      radial-gradient(90% 70% at 50% 18%,rgba(255,209,102,.28),rgba(255,209,102,0) 55%),
+      repeating-linear-gradient(0deg,transparent 0 30px,rgba(0,0,0,.35) 30px 33px),
+      repeating-linear-gradient(90deg,transparent 0 62px,rgba(0,0,0,.35) 62px 65px),
+      linear-gradient(180deg,#8a4b2d,#6e3820 55%,#4c2513);
+  }
+  .scene::after{content:"";position:absolute;inset:auto 0 0 0;height:56px;
+    background:linear-gradient(180deg,rgba(0,0,0,0),rgba(0,0,0,.55));pointer-events:none}
+  .scene.shake{animation:shake .32s}
+  @keyframes shake{0%,100%{transform:translate(0,0)}20%{transform:translate(-5px,2px) rotate(-.4deg)}
+    45%{transform:translate(5px,-2px) rotate(.4deg)}70%{transform:translate(-3px,1px)}}
+  .lamp{position:absolute;top:0;left:50%;transform:translateX(-50%);text-align:center;pointer-events:none;z-index:2}
+  .lamp .cord{width:2px;height:26px;background:#2b1a0e;margin:0 auto}
+  .lamp .bulb{font-size:22px;filter:drop-shadow(0 0 12px rgba(255,209,102,.95))}
+  .frame{position:absolute;left:50%;top:64px;transform:translateX(-50%) rotate(-1.2deg);
+    width:186px;height:224px;background:#f3e5cf;border:10px solid #5a3418;border-radius:6px;
+    box-shadow:0 14px 28px rgba(0,0,0,.55),inset 0 0 0 2px #c99b5f;overflow:hidden;z-index:3}
+  .frame .face{position:absolute;inset:0}
+  .frame .face svg,.frame .face img{width:100%;height:100%;display:block;object-fit:cover}
+  .frame.wobble{animation:wobble .55s}
+  @keyframes wobble{0%,100%{transform:translateX(-50%) rotate(-1.2deg)}25%{transform:translateX(-50%) rotate(2.6deg)}
+    55%{transform:translateX(-50%) rotate(-3.4deg)}80%{transform:translateX(-50%) rotate(.6deg)}}
+  .splats{position:absolute;inset:0;pointer-events:none;z-index:4}
+  .splat{position:absolute;transform:translate(-50%,-50%);pointer-events:none}
+  .nameplate{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);z-index:5;white-space:nowrap;
+    background:rgba(20,11,6,.82);border:1px solid #8a5a33;color:#ffd166;border-radius:999px;
+    padding:5px 14px;font-size:14px;font-weight:700;max-width:94%;overflow:hidden;text-overflow:ellipsis}
+  .nameplate small{color:#e8d5b5;font-weight:600}
+  .nameplate .today{color:#ffb020}
+  .combo{position:absolute;top:12px;right:12px;z-index:6;background:#b91c1c;color:#fff;font-weight:800;
+    border-radius:999px;padding:4px 12px;font-size:14px;transform:scale(0);transition:transform .15s}
+  .combo.on{transform:scale(1) rotate(-3deg)}
+  .hint{position:absolute;top:12px;left:12px;z-index:6;background:rgba(20,11,6,.7);color:#e8d5b5;
+    border-radius:999px;padding:4px 10px;font-size:11.5px}
+  .projectile{position:absolute;z-index:8;font-size:52px;line-height:1;pointer-events:none;
+    filter:drop-shadow(0 10px 10px rgba(0,0,0,.5));will-change:transform,opacity}
+  .reaction{position:absolute;z-index:9;pointer-events:none;font-weight:800;color:#fff;
+    text-shadow:0 2px 0 #7a3b12,0 0 14px rgba(0,0,0,.6);font-size:19px;white-space:nowrap;
+    transform:translate(-50%,-50%)}
+  /* picker */
+  .sec-title{font-size:13px;color:#d8c3a5;margin:14px 2px 8px;font-weight:700}
+  .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(72px,1fr));gap:8px}
+  .pick{position:relative;background:#241610;border:2px solid #4a2f1c;border-radius:14px;padding:6px 2px 7px;cursor:pointer;
+    color:#f5ead9;text-align:center;min-width:0;font-family:inherit}
+  .pick .thumb{height:52px;border-radius:9px;overflow:hidden;background:#f3e5cf}
+  .pick .thumb svg,.pick .thumb img{width:100%;height:100%;display:block;object-fit:cover}
+  .pick .nm{font-size:11px;font-weight:700;margin-top:5px;line-height:1.3;overflow-wrap:anywhere}
+  .pick.sel{border-color:#ffd166;background:#33200f;box-shadow:0 0 0 2px rgba(255,209,102,.35)}
+  .pick .today-badge{position:absolute;top:-8px;right:-4px;z-index:2;background:#b91c1c;color:#fff;
+    font-size:10px;font-weight:800;border-radius:999px;padding:2px 7px;box-shadow:0 2px 6px rgba(0,0,0,.45)}
+  .upload{width:100%;margin-top:9px;padding:12px;border-radius:14px;border:1.5px dashed #8a5a33;
+    background:#20130b;color:#ffd166;font-size:14.5px;font-weight:700;cursor:pointer;font-family:inherit}
+  .privacy{font-size:11.5px;color:#bfa37e;text-align:center;margin:6px 4px 0;line-height:1.5}
+  /* leaderboard + share */
+  .board{background:#241610;border:1px solid #4a2f1c;border-radius:16px;padding:12px 14px;margin-top:14px}
+  .board h2{font-size:15px;margin:0 0 9px;color:#ffd166}
+  .row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px solid #3a2415;font-size:14px}
+  .row:first-of-type{border-top:none}
+  .medal{font-size:19px;width:26px;text-align:center;flex:0 0 auto}
+  .row .who{font-weight:700;min-width:0;overflow-wrap:anywhere}
+  .row .cnt{margin-left:auto;color:#ffd166;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .board .note{font-size:11px;color:#bfa37e;margin:8px 0 0}
+  .share{width:100%;margin-top:12px;padding:14px;border:none;border-radius:16px;cursor:pointer;
+    background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:16px;font-weight:800;font-family:inherit;
+    box-shadow:0 6px 16px rgba(217,119,6,.35)}
+  .share:active{transform:translateY(1px)}
+  footer{margin-top:18px;text-align:center}
+  footer .fun{font-size:12.5px;color:#d8c3a5;margin:0;line-height:1.6}
+  footer .admin-link{display:inline-block;margin-top:6px;font-size:11px;color:#8a7154;text-decoration:none}
+  /* weapon bar */
+  .weapons{position:fixed;left:0;right:0;bottom:0;z-index:20;
+    background:rgba(23,13,8,.94);backdrop-filter:blur(8px);border-top:1px solid #4a2f1c;
+    padding:9px 12px calc(9px + env(safe-area-inset-bottom))}
+  .weapons-in{max-width:480px;margin:0 auto;display:grid;grid-template-columns:1fr 1fr 1fr 1.35fr;gap:8px}
+  .wpn{border:2px solid #4a2f1c;background:#2a1a10;color:#f5ead9;border-radius:14px;padding:7px 2px 6px;
+    cursor:pointer;font-family:inherit;text-align:center}
+  .wpn .ic{font-size:24px;line-height:1.1;display:block}
+  .wpn .tx{font-size:12px;font-weight:700}
+  .wpn.sel{border-color:#ffd166;background:#3d2510;box-shadow:0 0 0 2px rgba(255,209,102,.3)}
+  .throw{border:none;border-radius:14px;background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff;
+    font-size:16.5px;font-weight:800;cursor:pointer;font-family:inherit;box-shadow:0 6px 16px rgba(185,28,28,.4)}
+  .throw:active{transform:scale(.97)}
+  /* toast */
+  .toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%) translateY(16px);z-index:60;
+    background:#2a1a10;border:1px solid #8a5a33;color:#ffe9c4;border-radius:12px;padding:9px 16px;
+    font-size:13px;font-weight:700;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+    max-width:92vw;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.5)}
+  .toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+  /* admin */
+  #adminView{display:none}
+  body.admin #adminView{display:block}
+  body.admin #gameView,body.admin .weapons{display:none}
+  body.admin .wrap{padding-bottom:40px}
+  .admin-card{background:#241610;border:1px solid #4a2f1c;border-radius:16px;padding:14px;margin-top:12px}
+  .admin-card h2{font-size:15px;margin:0 0 10px;color:#ffd166}
+  .admin-card label{display:block;font-size:12px;color:#d8c3a5;margin:10px 0 4px;font-weight:700}
+  .admin-card input[type=text],.admin-card input[type=password],.admin-card input[type=url]{
+    width:100%;padding:10px 12px;border-radius:10px;border:1px solid #6b4a2f;background:#17100c;
+    color:#f5ead9;font-size:14px;font-family:inherit}
+  .admin-card input[type=file]{width:100%;font-size:12.5px;color:#d8c3a5;padding:6px 0}
+  .btn{display:inline-block;padding:10px 16px;border:none;border-radius:12px;cursor:pointer;
+    background:linear-gradient(180deg,#f59e0b,#d97706);color:#2a1503;font-size:14px;font-weight:800;font-family:inherit}
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:#2a1a10;color:#ffd166;border:1px solid #6b4a2f}
+  .btn.danger{background:linear-gradient(180deg,#ef4444,#b91c1c);color:#fff}
+  .btn.small{padding:6px 10px;font-size:12px;border-radius:9px}
+  .btn[disabled]{opacity:.55;cursor:default}
+  .admin-err{display:none;margin-top:10px;font-size:12.5px;color:#fca5a5;line-height:1.5}
+  .admin-err.on{display:block}
+  .admin-msg{margin-top:10px;font-size:12.5px;color:#a7e8b0;line-height:1.5}
+  .back-link{display:inline-block;margin-top:12px;font-size:13px;color:#ffd166;text-decoration:none;font-weight:700}
+  .trow{display:flex;gap:10px;padding:10px 0;border-top:1px solid #3a2415}
+  .trow:first-of-type{border-top:none}
+  .trow .thumb{flex:0 0 46px;width:46px;height:56px;border-radius:8px;overflow:hidden;background:#f3e5cf}
+  .trow .thumb svg,.trow .thumb img{width:100%;height:100%;display:block;object-fit:cover}
+  .trow .info{flex:1;min-width:0}
+  .trow .nm{font-size:13.5px;font-weight:800;overflow-wrap:anywhere;line-height:1.35}
+  .trow .counts{font-size:11.5px;color:#cbb391;margin-top:2px;line-height:1.5}
+  .trow .acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px;align-items:center}
+  .trow .today-tag{font-size:10.5px;font-weight:800;color:#ffb020}
+  .trow.inactive{opacity:.55}
+  .switch{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:#d8c3a5;font-weight:700;cursor:pointer}
+  .switch input{width:17px;height:17px;accent-color:#f59e0b;margin:0}
+  .photo-preview{display:none;margin-top:8px;align-items:center;gap:10px}
+  .photo-preview.on{display:flex}
+  .photo-preview img{width:52px;height:64px;object-fit:cover;border-radius:8px;border:1px solid #6b4a2f}
+  .photo-preview .sz{font-size:11.5px;color:#cbb391;line-height:1.5}
+  .admin-top{display:flex;align-items:center;gap:8px}
+  .admin-top h2{margin:0}
+  .admin-top .btn{margin-left:auto}
+  @media (prefers-reduced-motion:reduce){.scene.shake,.frame.wobble{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ================= GAME ================= -->
+  <div id="gameView">
+  <header>
+    <div>
+      <h1>জুতা মারো 👞</h1>
+      <p class="tag">যাকে কিছু বলতে পারেন না, তাকে এখানে মারুন — রাগ ঝরবে, মন হালকা হবে!</p>
+    </div>
+    <button class="mute" id="muteBtn" aria-label="শব্দ চালু বা বন্ধ করুন">🔊</button>
+  </header>
+
+  <div class="stats" aria-label="লাইভ পরিসংখ্যান">
+    <div class="stat"><div class="num"><span class="dot off" id="onlineDot"></span><span id="onlineNum">—</span></div>
+      <div class="lbl">এখন অনলাইনে</div></div>
+    <div class="stat"><div class="num" id="totalNum">০</div>
+      <div class="lbl">মোট জুতা মারা হয়েছে</div></div>
+    <div class="stat"><div class="num" id="myNum">০</div>
+      <div class="lbl">আপনি মেরেছেন</div></div>
+  </div>
+  <p class="mode-note" id="modeNote"></p>
+
+  <div class="scene" id="scene" role="button" aria-label="ছবিতে ট্যাপ করে মারুন" tabindex="0">
+    <div class="lamp"><div class="cord"></div><div class="bulb">💡</div></div>
+    <div class="hint">ছবিতে ট্যাপ করুন 👆</div>
+    <div class="combo" id="comboBadge">কম্বো ×২ 🔥</div>
+    <div class="frame" id="frame">
+      <div class="face" id="faceBox"></div>
+      <div class="splats" id="splatBox"></div>
+    </div>
+    <div class="nameplate" id="nameplate"></div>
+  </div>
+
+  <p class="sec-title">🎯 কাকে মারবেন? বেছে নিন</p>
+  <div class="picker" id="picker"></div>
+  <button class="upload" id="uploadBtn">📷 নিজের ছবি দিন — গ্যালারি থেকে</button>
+  <input type="file" id="fileInput" accept="image/*" hidden>
+  <p class="privacy">🔒 আপনার ছবি শুধু আপনার ফোনেই থাকবে — কোথাও আপলোড হবে না, কেউ দেখতেও পাবে না।</p>
+
+  <div class="board">
+    <h2>🏆 সবচেয়ে বেশি জুতা খেয়েছে যারা</h2>
+    <div id="boardRows"></div>
+    <p class="note" id="boardNote"></p>
+  </div>
+
+  <button class="share" id="shareBtn">📸 আমার স্কোরের কার্ড বানান — শেয়ার করুন</button>
+
+  <footer>
+    <p class="fun">শুধু মজার জন্য — বাস্তবে কাউকে মারবেন না 😄</p>
+    <a class="admin-link" href="#admin">Admin</a>
+  </footer>
+  </div>
+
+  <!-- ================= ADMIN ================= -->
+  <div id="adminView">
+    <header>
+      <div>
+        <h1>অ্যাডমিন প্যানেল 🔐</h1>
+        <p class="tag">জুতা মারো — টার্গেট ও হিসাব পরিচালনা</p>
+      </div>
+    </header>
+    <p class="mode-note" id="adminModeNote" style="margin-top:12px"></p>
+
+    <div class="admin-card" id="adminLoginCard">
+      <h2>লগইন</h2>
+      <label for="adminPassword">পাসওয়ার্ড</label>
+      <input type="password" id="adminPassword" autocomplete="current-password" placeholder="অ্যাডমিন পাসওয়ার্ড দিন">
+      <div style="margin-top:14px"><button class="btn" id="adminLoginBtn">লগইন করুন</button></div>
+      <p class="admin-err" id="adminLoginErr"></p>
+    </div>
+
+    <div id="adminPanel" style="display:none">
+      <div class="admin-card">
+        <div class="admin-top">
+          <h2>🎯 টার্গেট তালিকা</h2>
+          <button class="btn ghost small" id="adminLogoutBtn">লগআউট</button>
+        </div>
+        <div id="adminTargetList"></div>
+        <p class="admin-err" id="adminListErr"></p>
+        <div style="margin-top:12px">
+          <button class="btn danger small" id="adminResetAllBtn">সব হিসাব রিসেট করুন</button>
+        </div>
+      </div>
+
+      <div class="admin-card">
+        <h2>➕ নতুন টার্গেট যোগ করুন</h2>
+        <label for="addName">নাম</label>
+        <input type="text" id="addName" placeholder="যেমন: দুর্নীতিবাজ কাকা">
+        <label for="addPhotoUrl">ছবির লিংক (URL) — ঐচ্ছিক</label>
+        <input type="url" id="addPhotoUrl" placeholder="https://…">
+        <label for="addPhotoFile">অথবা ছবি আপলোড করুন (ছোট করে পাঠানো হবে)</label>
+        <input type="file" id="addPhotoFile" accept="image/*">
+        <div class="photo-preview" id="addPhotoPreview">
+          <img id="addPhotoPreviewImg" alt="ছবির প্রিভিউ">
+          <div class="sz" id="addPhotoSize"></div>
+        </div>
+        <div style="margin-top:14px"><button class="btn" id="adminAddBtn">টার্গেট যোগ করুন</button></div>
+        <p class="admin-err" id="adminAddErr"></p>
+        <p class="admin-msg" id="adminAddMsg"></p>
+      </div>
+
+      <div class="admin-card">
+        <h2>🔑 পাসওয়ার্ড বদলান</h2>
+        <label for="oldPassword">পুরনো পাসওয়ার্ড</label>
+        <input type="password" id="oldPassword" autocomplete="current-password">
+        <label for="newPassword">নতুন পাসওয়ার্ড</label>
+        <input type="password" id="newPassword" autocomplete="new-password">
+        <div style="margin-top:14px"><button class="btn" id="adminChangePwBtn">পাসওয়ার্ড বদলান</button></div>
+        <p class="admin-err" id="adminPwErr"></p>
+        <p class="admin-msg" id="adminPwMsg"></p>
+      </div>
+    </div>
+
+    <a class="back-link" href="#" id="backToGame">← খেলায় ফিরুন</a>
+  </div>
+</div>
+
+<div class="weapons">
+  <div class="weapons-in">
+    <button class="wpn sel" data-w="shoe"><span class="ic">👞</span><span class="tx">জুতা</span></button>
+    <button class="wpn" data-w="egg"><span class="ic">🥚</span><span class="tx">ডিম</span></button>
+    <button class="wpn" data-w="bottle"><span class="ic">🍾</span><span class="tx">বোতল</span></button>
+    <button class="throw" id="throwBtn">মারুন! 💥</button>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+"use strict";
+const BN = n => Number(n || 0).toLocaleString("bn-BD");
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g,
+  c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* ---------- config / demo mode ---------- */
+const API_URL = (window.JUTA_CONFIG && window.JUTA_CONFIG.apiUrl || "").trim();
+const DEMO = !API_URL;
+
+/* ---------- cartoon faces (no real people) ---------- */
+function faceSVG(c){
+  return `<svg viewBox="0 0 200 240" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(c.name)}">
+  <rect width="200" height="240" fill="${c.bg}"/>
+  <circle cx="100" cy="86" r="62" fill="${c.skin}"/>
+  <ellipse cx="38" cy="92" rx="11" ry="16" fill="${c.skin}"/><ellipse cx="162" cy="92" rx="11" ry="16" fill="${c.skin}"/>
+  ${c.hair}
+  <path d="M58 78 L88 88 M142 78 L112 88" stroke="#3a2415" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="76" cy="98" r="6.5" fill="#241610"/><circle cx="124" cy="98" r="6.5" fill="#241610"/>
+  ${c.glasses?'<g fill="none" stroke="#222" stroke-width="4"><circle cx="76" cy="98" r="17"/><circle cx="124" cy="98" r="17"/><path d="M93 98h14M59 94l-16-6M141 94l16-6"/></g>':""}
+  <path d="M100 102 q7 14 -3 20" fill="none" stroke="#b97a4e" stroke-width="4" stroke-linecap="round"/>
+  ${c.mustache?'<path d="M66 132 q34 -14 68 0 q-10 16 -34 10 q-24 6 -34 -10z" fill="#2b1a10"/>':""}
+  <path d="M74 146 q26 -12 52 0" fill="none" stroke="#8a3b2e" stroke-width="6" stroke-linecap="round"/>
+  <path d="M28 240 q6 -58 72 -58 q66 0 72 58z" fill="${c.suit}"/>
+  <path d="M84 186 h32 l-16 34z" fill="#fff7e8"/>
+  <path d="M96 192 h8 l3 34 h-14z" fill="${c.tie}"/>
+  ${c.extra||""}</svg>`;
+}
+const PLACEHOLDER_FACES = {
+  kaka:  {name:"দুর্নীতিবাজ কাকা",bg:"#f7d9a8",skin:"#e8a878",suit:"#334155",tie:"#b91c1c",glasses:true,mustache:true,
+    hair:'<path d="M40 78 q4 -52 60 -52 q56 0 60 52 q-30 -26 -60 -24 q-30 -2 -60 24z" fill="#4a4a4a"/>'},
+  mama:  {name:"ঘুষখোর মামা",bg:"#cfe8c9",skin:"#c97e4f",suit:"#14532d",tie:"#f59e0b",mustache:true,
+    hair:'<path d="M42 70 q58 -46 116 0 l0 -14 q-58 -40 -116 0z" fill="#1f2937"/><rect x="86" y="18" width="28" height="16" rx="4" fill="#1f2937"/>'},
+  neta:  {name:"মিথ্যাবাদী নেতা",bg:"#fbcfe8",skin:"#f0b98a",suit:"#7c2d12",tie:"#0ea5e9",glasses:true,
+    hair:'<path d="M38 84 q-2 -58 62 -58 q64 0 62 58 q-14 -34 -62 -34 q-48 0 -62 34z" fill="#111827"/>'},
+  sardar:{name:"সিন্ডিকেট সর্দার",bg:"#bfdbfe",skin:"#a96a3f",suit:"#581c87",tie:"#eab308",mustache:true,
+    hair:'<path d="M36 66 q64 -38 128 0 l-6 -20 q-58 -30 -116 0z" fill="#b91c1c"/><circle cx="100" cy="34" r="9" fill="#facc15"/>'},
+};
+const GENERIC_FACE = {name:"টার্গেট",bg:"#e7d8bd",skin:"#e0a878",suit:"#475569",tie:"#b91c1c",mustache:true,
+  hair:'<path d="M40 78 q4 -52 60 -52 q56 0 60 52 q-30 -26 -60 -24 q-30 -2 -60 24z" fill="#333"/>'};
+
+/* ---------- state ---------- */
+function newTarget(id, name, photo, fromBackend){
+  return { id, name, photo: photo || "", fromBackend: !!fromBackend,
+           server: {shoe:0, egg:0, bottle:0, total:0},   // last counts from backend
+           extra: 0,                                       // my hits not yet in server counts
+           mine: {shoe:0, egg:0, bottle:0},                // my hits this session
+           splats: [], imgURL: null };
+}
+function placeholderTargets(){
+  return Object.keys(PLACEHOLDER_FACES).map(id =>
+    newTarget(id, PLACEHOLDER_FACES[id].name, "", false));
+}
+let targets = placeholderTargets();
+const custom = newTarget("custom", "আমার আপলোড করা ছবি", "", false);
+let current = targets.find(t => t.id === "neta") || targets[0];
+let weapon = "shoe";
+let myTotal = 0, combo = 0, lastThrowAt = 0, muted = false;
+let backendOk = false;          // true once a stats call has succeeded
+let serverOnline = null, serverTotal = 0, serverLeaderboard = [];
+let todayTargetId = "";
+let todayPicked = false;        // auto-select today's target only once
+const pending = new Map();      // "targetId|weapon" -> count, not yet sent
+
+const scene = $("scene"), frame = $("frame"), faceBox = $("faceBox"), splatBox = $("splatBox");
+
+const mineOf = t => t.mine.shoe + t.mine.egg + t.mine.bottle;
+const shownOf = t => (backendOk && t.fromBackend) ? t.server.total + t.extra : mineOf(t);
+const shownTotal = () => backendOk
+  ? serverTotal + targets.reduce((s,t) => s + (t.fromBackend ? t.extra : 0), 0)
+  : myTotal;
+
+/* ---------- API (text/plain POST = no CORS preflight) ---------- */
+async function api(action, payload, opts){
+  const res = await fetch(API_URL, {
+    method: "POST",
+    headers: {"Content-Type": "text/plain;charset=utf-8"},
+    body: JSON.stringify(Object.assign({action}, payload || {})),
+    keepalive: !!(opts && opts.keepalive),
+  });
+  return res.json();
+}
+let sessionId = sessionStorage.getItem("juta_session");
+if (!sessionId){
+  sessionId = "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 12);
+  sessionStorage.setItem("juta_session", sessionId);
+}
+
+/* ---------- toast ---------- */
+let toastTimer = null;
+function toast(msg){
+  const el = $("toast"); el.textContent = msg; el.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("on"), 3200);
+}
+
+/* ---------- stats / targets sync ---------- */
+function setModeNote(){
+  const note = $("modeNote"), anote = $("adminModeNote");
+  let text = "";
+  if (DEMO) text = "ডেমো মোড — সার্ভার যুক্ত নয়";
+  else if (!backendOk) text = "সার্ভারে যুক্ত হওয়ার চেষ্টা চলছে…";
+  [note, anote].forEach(el => { el.textContent = text; el.classList.toggle("on", !!text); });
+}
+function applyStats(d){
+  backendOk = true;
+  serverOnline = (typeof d.online === "number") ? d.online : null;
+  serverTotal = Number(d.total) || 0;
+  serverLeaderboard = Array.isArray(d.leaderboard) ? d.leaderboard : [];
+  todayTargetId = d.today_target_id || "";
+
+  const list = (Array.isArray(d.targets) ? d.targets : [])
+    .filter(t => t && t.id && t.active !== false);
+  if (list.length){
+    const oldById = new Map(targets.map(t => [t.id, t]));
+    targets = list.map(st => {
+      const t = oldById.get(st.id) || newTarget(st.id, st.name, st.photo, true);
+      t.name = st.name || t.name;
+      t.photo = st.photo || "";
+      t.fromBackend = true;
+      t.server = { shoe: Number(st.shoe)||0, egg: Number(st.egg)||0,
+                   bottle: Number(st.bottle)||0,
+                   total: (st.total != null) ? Number(st.total)||0
+                          : (Number(st.shoe)||0)+(Number(st.egg)||0)+(Number(st.bottle)||0) };
+      // server counts now include everything already flushed; keep only unsent hits as extra
+      t.extra = pendingCountFor(t.id);
+      return t;
+    });
+    if (current !== custom && !targets.includes(current)){
+      current = targets.find(t => t.id === todayTargetId) || targets[0];
+      todayPicked = true;
+      renderFace();
+    } else if (!todayPicked && todayTargetId && current !== custom){
+      const tt = targets.find(t => t.id === todayTargetId);
+      if (tt){ current = tt; renderFace(); }
+      todayPicked = true;
+    }
+    renderPicker();
+  }
+  renderStats();
+}
+async function pollStats(){
+  if (DEMO){ setModeNote(); return; }
+  try{
+    const d = await api("stats");
+    if (d && d.ok) applyStats(d);
+    else { backendOk = false; renderStats(); }
+  }catch(e){ backendOk = false; renderStats(); }
+  setModeNote();
+}
+async function heartbeat(){
+  if (DEMO) return;
+  try{
+    const d = await api("heartbeat", {session: sessionId});
+    if (d && d.ok && typeof d.online === "number"){ serverOnline = d.online; renderStats(); }
+  }catch(e){ /* stats poll will surface the outage */ }
+}
+
+/* ---------- hit batching ---------- */
+function pendingCountFor(targetId){
+  let n = 0;
+  pending.forEach((count, key) => { if (key.split("|")[0] === targetId) n += count; });
+  return n;
+}
+function queueHit(t, w){
+  if (DEMO || !t.fromBackend) return;   // custom photo / placeholders: never sent
+  const key = t.id + "|" + w;
+  pending.set(key, (pending.get(key) || 0) + 1);
+}
+function flushHits(useKeepalive){
+  if (DEMO || !pending.size) return;
+  const hits = [];
+  pending.forEach((count, key) => {
+    const [target_id, w] = key.split("|");
+    hits.push({target_id, weapon: w, count});
+  });
+  pending.clear();
+  api("hit", {session: sessionId, hits}, {keepalive: !!useKeepalive}).catch(() => {
+    if (!useKeepalive){  // put them back and retry on the next flush
+      hits.forEach(h => {
+        const key = h.target_id + "|" + h.weapon;
+        pending.set(key, (pending.get(key) || 0) + h.count);
+      });
+    }
+  });
+}
+setInterval(() => flushHits(false), 10000);
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") flushHits(true);
+});
+window.addEventListener("pagehide", () => flushHits(true));
+
+/* ---------- rendering ---------- */
+function faceHTML(t){
+  if (t.imgURL) return `<img src="${esc(t.imgURL)}" alt="আপনার ছবি">`;
+  if (t.photo) return `<img src="${esc(t.photo)}" alt="${esc(t.name)}">`;
+  return faceSVG(PLACEHOLDER_FACES[t.id] || GENERIC_FACE);
+}
+function renderStats(){
+  const onlineEl = $("onlineNum"), dot = $("onlineDot");
+  if (backendOk && serverOnline != null){
+    onlineEl.textContent = BN(serverOnline); dot.classList.remove("off");
+  } else { onlineEl.textContent = "—"; dot.classList.add("off"); }
+  $("totalNum").textContent = BN(shownTotal());
+  $("myNum").textContent = BN(myTotal);
+
+  const isToday = current.fromBackend && todayTargetId && current.id === todayTargetId;
+  $("nameplate").innerHTML =
+    (isToday ? `<span class="today">আজকের টার্গেট 🔥</span> ` : "") +
+    `${esc(current.name)} <small>· ${BN(shownOf(current))} বার খেয়েছে</small>`;
+
+  let ranked;
+  if (backendOk && serverLeaderboard.length){
+    ranked = serverLeaderboard.slice(0, 3).map(e => {
+      const t = targets.find(x => x.id === e.id);
+      return { name: e.name || (t && t.name) || "",
+               total: (Number(e.total) || 0) + (t ? t.extra : 0) };
+    }).sort((a,b) => b.total - a.total);
+    $("boardNote").textContent = "সবার মারা যোগ হয়ে লাইভ হালনাগাদ হচ্ছে।";
+  } else {
+    ranked = [...targets].sort((a,b) => shownOf(b) - shownOf(a)).slice(0, 3)
+      .map(t => ({name: t.name, total: shownOf(t)}));
+    $("boardNote").textContent = DEMO
+      ? "ডেমো মোড — এখানে শুধু আপনার এই সেশনের হিসাব দেখাচ্ছে।"
+      : "সার্ভার যুক্ত হলে সবার হিসাব এখানে লাইভ দেখাবে।";
+  }
+  const medals = ["🥇","🥈","🥉"];
+  $("boardRows").innerHTML = ranked.map((r,i) =>
+    `<div class="row"><span class="medal">${medals[i]}</span><span class="who">${esc(r.name)}</span>
+     <span class="cnt">${BN(r.total)} বার</span></div>`).join("");
+}
+function renderFace(){
+  faceBox.innerHTML = faceHTML(current);
+  splatBox.innerHTML = current.splats.map(s => splatHTML(s)).join("");
+  syncPicker();
+  renderStats();
+}
+function splatHTML(s){
+  if(s.w==="egg") return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:64px" viewBox="0 0 100 100">
+    <path d="M50 6 q14 22 30 26 q24 8 12 26 q-8 14 2 26 q-20 12 -34 2 q-16 14 -30 0 q-22 2 -18 -20 q-18 -14 -2 -28 q-6 -24 18 -26 q8 -16 22 -6z"
+    fill="#fff7e8" opacity=".92"/><circle cx="50" cy="52" r="17" fill="#f59e0b"/><circle cx="44" cy="46" r="6" fill="#fbbf24"/></svg>`;
+  if(s.w==="bottle") return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:74px" viewBox="0 0 100 100">
+    <g stroke="#d9f99d" stroke-width="3" stroke-linecap="round" opacity=".95">
+    <path d="M50 50 L50 6M50 50 L86 22M50 50 L94 56M50 50 L72 90M50 50 L30 92M50 50 L8 62M50 50 L16 24"/>
+    </g><circle cx="50" cy="50" r="7" fill="#ecfccb"/></svg>`;
+  return `<svg class="splat" style="left:${s.x}%;top:${s.y}%;width:58px" viewBox="0 0 100 100">
+    <path d="M50 4 L60 34 L92 26 L68 48 L94 66 L62 64 L70 96 L50 70 L30 96 L38 64 L6 66 L32 48 L8 26 L40 34z"
+    fill="#facc15" opacity=".9"/><circle cx="50" cy="50" r="13" fill="#ef4444"/></svg>`;
+}
+
+/* ---------- picker ---------- */
+const picker = $("picker");
+function renderPicker(){
+  picker.innerHTML = "";
+  targets.forEach(t => {
+    const b = document.createElement("button");
+    b.className = "pick"; b.dataset.id = t.id;
+    const thumb = document.createElement("div");
+    thumb.className = "thumb"; thumb.innerHTML = faceHTML(t);
+    const nm = document.createElement("div");
+    nm.className = "nm"; nm.textContent = t.name;
+    b.appendChild(thumb); b.appendChild(nm);
+    if (t.fromBackend && todayTargetId && t.id === todayTargetId){
+      const badge = document.createElement("span");
+      badge.className = "today-badge"; badge.textContent = "আজকের টার্গেট 🔥";
+      b.appendChild(badge);
+    }
+    b.onclick = () => { current = t; renderFace(); };
+    picker.appendChild(b);
+  });
+  syncPicker();
+}
+function syncPicker(){
+  picker.querySelectorAll(".pick").forEach(el =>
+    el.classList.toggle("sel", el.dataset.id === current.id));
+}
+$("uploadBtn").onclick = () => $("fileInput").click();
+$("fileInput").onchange = e => {
+  const f = e.target.files[0]; if (!f) return;
+  if (custom.imgURL) URL.revokeObjectURL(custom.imgURL);
+  custom.imgURL = URL.createObjectURL(f);   // stays on this device only
+  current = custom; renderFace();
+  popText(scene.clientWidth/2, 120, "এবার মারুন! 👞");
+  e.target.value = "";
+};
+
+/* ---------- weapons ---------- */
+document.querySelectorAll(".wpn").forEach(b => b.onclick = () => {
+  weapon = b.dataset.w;
+  document.querySelectorAll(".wpn").forEach(x => x.classList.toggle("sel", x === b));
+});
+
+/* ---------- sound (synth, no files) ---------- */
+let AC = null;
+function audio(){ if(!AC) AC = new (window.AudioContext || window.webkitAudioContext)(); if(AC.state === "suspended") AC.resume(); return AC; }
+function noiseBurst(dur, freq, type, gain){
+  type = type || "lowpass"; gain = gain == null ? .5 : gain;
+  const ac = audio(), buf = ac.createBuffer(1, ac.sampleRate * dur, ac.sampleRate), d = buf.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / d.length);
+  const src = ac.createBufferSource(); src.buffer = buf;
+  const f = ac.createBiquadFilter(); f.type = type; f.frequency.value = freq;
+  const g = ac.createGain(); g.gain.setValueAtTime(gain, ac.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + dur);
+  src.connect(f).connect(g).connect(ac.destination); src.start();
+}
+function playSound(w){
+  if (muted) return;
+  try{
+    if (w === "shoe"){ const ac = audio(), o = ac.createOscillator(), g = ac.createGain();
+      o.frequency.setValueAtTime(160, ac.currentTime); o.frequency.exponentialRampToValueAtTime(45, ac.currentTime + .18);
+      g.gain.setValueAtTime(.7, ac.currentTime); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + .2);
+      o.connect(g).connect(ac.destination); o.start(); o.stop(ac.currentTime + .22); noiseBurst(.12, 500, "lowpass", .25); }
+    else if (w === "egg"){ noiseBurst(.28, 900, "lowpass", .55); }
+    else { noiseBurst(.3, 5200, "highpass", .3);
+      [3200, 4100, 2600].forEach((fr, i) => { const ac = audio(), o = ac.createOscillator(), g = ac.createGain();
+        o.type = "triangle"; o.frequency.value = fr; const t = ac.currentTime + i * .05;
+        g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+        o.connect(g).connect(ac.destination); o.start(t); o.stop(t + .27); }); }
+  }catch(e){}
+}
+$("muteBtn").onclick = () => { muted = !muted; $("muteBtn").textContent = muted ? "🔇" : "🔊"; };
+
+/* ---------- throwing ---------- */
+const WEAPONS = {
+  shoe:  {icon:"👞", label:"জুতা",  react:["ধপাস! 👞","উফ্! লাগলো!","আরেকটা মারুন!","মুখে লাগলো! 😂","সাবাস! 🎯"]},
+  egg:   {icon:"🥚", label:"ডিম",   react:["চটচটে ডিম! 🍳","হলুদ মুখ! 😆","ডিম ভাজি হয়ে গেল!","আরো ডিম মারুন!"]},
+  bottle:{icon:"🍾", label:"বোতল", react:["ঝনঝন! 🍾","ভেঙে গেল!","কী আওয়াজ! 😱","আরেক বোতল!"]},
+};
+function popText(x, y, text){
+  const el = document.createElement("div"); el.className = "reaction"; el.textContent = text;
+  el.style.left = x + "px"; el.style.top = y + "px"; scene.appendChild(el);
+  el.animate([{transform:"translate(-50%,-50%) scale(.6)",opacity:0},
+              {transform:"translate(-50%,-90%) scale(1.15) rotate(-3deg)",opacity:1,offset:.35},
+              {transform:"translate(-50%,-170%) scale(1)",opacity:0}],
+             {duration:1100, easing:"ease-out"}).onfinish = () => el.remove();
+}
+function impact(x, y, w){
+  const fr = frame.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+  const fx = Math.min(92, Math.max(8, (x - (fr.left - sr.left)) / fr.width * 100));
+  const fy = Math.min(92, Math.max(8, (y - (fr.top - sr.top)) / fr.height * 100));
+  current.splats.push({w, x:fx, y:fy});
+  if (current.splats.length > 14) current.splats.shift();
+  splatBox.innerHTML = current.splats.map(s => splatHTML(s)).join("");
+  scene.classList.remove("shake"); void scene.offsetWidth; scene.classList.add("shake");
+  frame.classList.remove("wobble"); void frame.offsetWidth; frame.classList.add("wobble");
+  playSound(w);
+  const reacts = WEAPONS[w].react;
+  popText(x, Math.max(56, y - 70), reacts[Math.floor(Math.random() * reacts.length)]);
+}
+function throwAt(x, y){
+  const w = weapon, target = current;
+  const startX = scene.clientWidth/2 + (Math.random() * 70 - 35), startY = scene.clientHeight + 30;
+  const p = document.createElement("div"); p.className = "projectile"; p.textContent = WEAPONS[w].icon;
+  p.style.left = "0"; p.style.top = "0"; scene.appendChild(p);
+  const spin = (Math.random() < .5 ? -1 : 1) * (420 + Math.random() * 260);
+  const anim = p.animate([
+    {transform:`translate(${startX-26}px,${startY}px) rotate(0deg) scale(1.7)`,opacity:1},
+    {transform:`translate(${(startX+x)/2-26}px,${(startY+y)/2-70}px) rotate(${spin*.55}deg) scale(1.05)`,opacity:1,offset:.55},
+    {transform:`translate(${x-26}px,${y-26}px) rotate(${spin}deg) scale(.55)`,opacity:1}
+  ], {duration:430, easing:"cubic-bezier(.3,.6,.6,1)"});
+  anim.onfinish = () => {
+    target.mine[w]++; myTotal++;
+    if (target.fromBackend) target.extra++;
+    queueHit(target, w);
+    const now = Date.now(); combo = (now - lastThrowAt < 2500) ? combo + 1 : 1; lastThrowAt = now;
+    const badge = $("comboBadge");
+    if (combo >= 2){ badge.textContent = `কম্বো ×${BN(combo)} 🔥`; badge.classList.add("on"); }
+    if (target === current) impact(x, y, w); else playSound(w);
+    renderStats();
+    if (w === "shoe"){ // bounce off and fall
+      p.animate([{transform:`translate(${x-26}px,${y-26}px) rotate(${spin}deg) scale(.55)`,opacity:1},
+                 {transform:`translate(${x-70}px,${scene.clientHeight-16}px) rotate(${spin+200}deg) scale(.8)`,opacity:0}],
+                {duration:520, easing:"ease-in"}).onfinish = () => p.remove();
+    } else p.remove();
+    clearTimeout(throwAt._t);
+    throwAt._t = setTimeout(() => { combo = 0; $("comboBadge").classList.remove("on"); }, 2600);
+  };
+}
+scene.addEventListener("pointerdown", e => {
+  const r = scene.getBoundingClientRect();
+  throwAt(e.clientX - r.left, e.clientY - r.top);
+});
+$("throwBtn").onclick = () => {
+  const fr = frame.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+  throwAt(fr.left - sr.left + fr.width * (.3 + Math.random() * .4),
+          fr.top - sr.top + fr.height * (.25 + Math.random() * .4));
+};
+
+/* ---------- share card ---------- */
+$("shareBtn").onclick = async () => {
+  const c = document.createElement("canvas"); c.width = c.height = 1080;
+  const g = c.getContext("2d");
+  const grad = g.createRadialGradient(540, 300, 80, 540, 540, 900);
+  grad.addColorStop(0, "#8a4b2d"); grad.addColorStop(1, "#2a150a");
+  g.fillStyle = grad; g.fillRect(0, 0, 1080, 1080);
+  g.strokeStyle = "rgba(0,0,0,.35)"; g.lineWidth = 5;
+  for (let y = 0; y < 1080; y += 86){ g.beginPath(); g.moveTo(0,y); g.lineTo(1080,y); g.stroke(); }
+  for (let x = 0; x < 1080; x += 170){ g.beginPath(); g.moveTo(x,0); g.lineTo(x,1080); g.stroke(); }
+  g.textAlign = "center";
+  g.fillStyle = "#ffd166"; g.font = "800 92px 'Noto Sans Bengali',sans-serif";
+  g.fillText("জুতা মারো 👞", 540, 150);
+  g.font = "150px sans-serif"; g.fillText("👞💥", 540, 360);
+  const mine = mineOf(current);
+  g.fillStyle = "#fff7e8"; g.font = "800 64px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`আমি ${current.name}-কে`, 540, 540);
+  g.fillStyle = "#ffd166"; g.font = "800 110px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`${BN(Math.max(mine, myTotal))}টা মেরেছি!`, 540, 680);
+  g.fillStyle = "#f5ead9"; g.font = "600 46px 'Noto Sans Bengali',sans-serif";
+  g.fillText(`👞 জুতা ${BN(current.mine.shoe)} · 🥚 ডিম ${BN(current.mine.egg)} · 🍾 বোতল ${BN(current.mine.bottle)}`, 540, 790);
+  g.font = "700 52px 'Noto Sans Bengali',sans-serif"; g.fillStyle = "#ffd166";
+  g.fillText("আপনিও মারুন — রাগ ঝাড়ুন! 😂", 540, 930);
+  const blob = await new Promise(r => c.toBlob(r, "image/png"));
+  const file = new File([blob], "juta-maro-score.png", {type:"image/png"});
+  if (navigator.canShare && navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file], title:"জুতা মারো 👞"}); return; }catch(e){}
+  }
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+  a.download = "juta-maro-score.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+};
+
+/* ================= ADMIN ================= */
+let adminToken = sessionStorage.getItem("juta_admin_token") || "";
+let adminTargets = [], adminTodayId = "";
+let addPhotoDataUrl = "";   // downscaled upload, takes precedence over URL input
+
+function adminError(el, msg){
+  el.textContent = msg || ""; el.classList.toggle("on", !!msg);
+  if (msg) toast(msg);
+}
+async function adminApi(action, payload){
+  if (DEMO) return {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
+  try{ return await api(action, Object.assign({token: adminToken}, payload || {})); }
+  catch(e){ return {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
+}
+function showAdminPanel(loggedIn){
+  $("adminLoginCard").style.display = loggedIn ? "none" : "";
+  $("adminPanel").style.display = loggedIn ? "" : "none";
+}
+async function adminLogin(){
+  const pw = $("adminPassword").value;
+  const errEl = $("adminLoginErr"); adminError(errEl, "");
+  if (!pw){ adminError(errEl, "পাসওয়ার্ড দিন"); return; }
+  const btn = $("adminLoginBtn"); btn.disabled = true;
+  let d;
+  if (DEMO) d = {ok:false, error:"ডেমো মোড — সার্ভার যুক্ত নয়"};
+  else {
+    try{ d = await api("admin_login", {password: pw}); }
+    catch(e){ d = {ok:false, error:"সার্ভারে পৌঁছানো যাচ্ছে না — ইন্টারনেট দেখুন"}; }
+  }
+  btn.disabled = false;
+  if (d && d.ok && d.token){
+    adminToken = d.token;
+    sessionStorage.setItem("juta_admin_token", adminToken);
+    $("adminPassword").value = "";
+    showAdminPanel(true);
+    toast("লগইন হয়েছে ✅");
+    adminRefresh();
+  } else {
+    adminError(errEl, (d && d.error) || "লগইন হয়নি — পাসওয়ার্ড ঠিক আছে তো?");
+  }
+}
+$("adminLoginBtn").onclick = adminLogin;
+$("adminPassword").addEventListener("keydown", e => { if (e.key === "Enter") adminLogin(); });
+$("adminLogoutBtn").onclick = () => {
+  adminToken = ""; sessionStorage.removeItem("juta_admin_token");
+  showAdminPanel(false); toast("লগআউট হয়েছে");
+};
+
+async function adminRefresh(){
+  const d = await adminApi("admin_list");
+  if (d && d.ok){
+    adminTargets = Array.isArray(d.targets) ? d.targets : [];
+    adminTodayId = d.today_target_id || "";
+    adminError($("adminListErr"), "");
+    renderAdminList();
+  } else {
+    adminError($("adminListErr"), (d && d.error) || "তালিকা আনা যায়নি");
+    if (d && /token|login|auth|session/i.test(d.error || "")){
+      adminToken = ""; sessionStorage.removeItem("juta_admin_token");
+      showAdminPanel(false);
+    }
+  }
+}
+function adminThumbHTML(t){
+  if (t.photo) return `<img src="${esc(t.photo)}" alt="">`;
+  return faceSVG(PLACEHOLDER_FACES[t.id] || GENERIC_FACE);
+}
+function renderAdminList(){
+  const box = $("adminTargetList");
+  box.innerHTML = "";
+  if (!adminTargets.length){
+    const p = document.createElement("p");
+    p.className = "counts"; p.style.cssText = "font-size:12.5px;color:#cbb391";
+    p.textContent = "এখনো কোনো টার্গেট নেই — নিচে যোগ করুন।";
+    box.appendChild(p); return;
+  }
+  adminTargets.forEach(t => {
+    const total = (t.total != null) ? Number(t.total)||0
+      : (Number(t.shoe)||0) + (Number(t.egg)||0) + (Number(t.bottle)||0);
+    const row = document.createElement("div");
+    row.className = "trow" + (t.active === false ? " inactive" : "");
+
+    const thumb = document.createElement("div");
+    thumb.className = "thumb"; thumb.innerHTML = adminThumbHTML(t);
+
+    const info = document.createElement("div"); info.className = "info";
+    const nm = document.createElement("div"); nm.className = "nm"; nm.textContent = t.name || t.id;
+    if (adminTodayId && t.id === adminTodayId){
+      const tag = document.createElement("span");
+      tag.className = "today-tag"; tag.textContent = "  আজকের টার্গেট 🔥";
+      nm.appendChild(tag);
+    }
+    const counts = document.createElement("div"); counts.className = "counts";
+    counts.textContent = `👞 ${BN(t.shoe)} · 🥚 ${BN(t.egg)} · 🍾 ${BN(t.bottle)} · মোট ${BN(total)} বার`;
+    const acts = document.createElement("div"); acts.className = "acts";
+
+    const sw = document.createElement("label"); sw.className = "switch";
+    const cb = document.createElement("input"); cb.type = "checkbox"; cb.checked = t.active !== false;
+    cb.onchange = async () => {
+      cb.disabled = true;
+      const d = await adminApi("admin_update_target", {id: t.id, active: cb.checked});
+      cb.disabled = false;
+      if (d && d.ok){ toast(cb.checked ? "চালু করা হয়েছে ✅" : "বন্ধ করা হয়েছে"); adminRefresh(); pollStats(); }
+      else { cb.checked = !cb.checked; adminError($("adminListErr"), (d && d.error) || "হালনাগাদ হয়নি"); }
+    };
+    sw.appendChild(cb); sw.appendChild(document.createTextNode("চালু"));
+
+    const todayBtn = document.createElement("button");
+    todayBtn.className = "btn ghost small"; todayBtn.textContent = "আজকের টার্গেট করুন";
+    todayBtn.onclick = async () => {
+      const d = await adminApi("admin_set_today", {id: t.id});
+      if (d && d.ok){ toast("আজকের টার্গেট ঠিক করা হয়েছে 🔥"); adminRefresh(); pollStats(); }
+      else adminError($("adminListErr"), (d && d.error) || "হয়নি");
+    };
+
+    const resetBtn = document.createElement("button");
+    resetBtn.className = "btn danger small"; resetBtn.textContent = "হিসাব রিসেট";
+    resetBtn.onclick = async () => {
+      if (!confirm(`“${t.name || t.id}”-এর সব হিসাব মুছে ফেলবেন?`)) return;
+      const d = await adminApi("admin_reset", {id: t.id});
+      if (d && d.ok){ toast("হিসাব রিসেট হয়েছে ✅"); adminRefresh(); pollStats(); }
+      else adminError($("adminListErr"), (d && d.error) || "রিসেট হয়নি");
+    };
+
+    acts.appendChild(sw); acts.appendChild(todayBtn); acts.appendChild(resetBtn);
+    info.appendChild(nm); info.appendChild(counts); info.appendChild(acts);
+    row.appendChild(thumb); row.appendChild(info);
+    box.appendChild(row);
+  });
+}
+$("adminResetAllBtn").onclick = async () => {
+  if (!confirm("সব টার্গেটের সব হিসাব মুছে ফেলবেন? এটা ফেরানো যাবে না।")) return;
+  const d = await adminApi("admin_reset", {id: ""});
+  if (d && d.ok){ toast("সব হিসাব রিসেট হয়েছে ✅"); adminRefresh(); pollStats(); }
+  else adminError($("adminListErr"), (d && d.error) || "রিসেট হয়নি");
+};
+
+/* add target: photo upload downscaled to <= ~40KB data URL */
+function downscalePhoto(file){
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      URL.revokeObjectURL(url);
+      const LIMIT = 40000; // data URL characters ≈ bytes
+      for (const maxDim of [600, 480, 360, 270, 200]){
+        const scale = Math.min(1, maxDim / Math.max(img.naturalWidth, img.naturalHeight));
+        const w = Math.max(1, Math.round(img.naturalWidth * scale));
+        const h = Math.max(1, Math.round(img.naturalHeight * scale));
+        const c = document.createElement("canvas"); c.width = w; c.height = h;
+        const g = c.getContext("2d");
+        g.fillStyle = "#f3e5cf"; g.fillRect(0, 0, w, h);
+        g.drawImage(img, 0, 0, w, h);
+        for (let q = 0.85; q >= 0.3; q -= 0.1){
+          const dataUrl = c.toDataURL("image/jpeg", q);
+          if (dataUrl.length <= LIMIT) return resolve(dataUrl);
+        }
+      }
+      reject(new Error("ছবিটা ৪০KB-এর মধ্যে ছোট করা গেল না — অন্য ছবি দিন বা URL ব্যবহার করুন"));
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("ছবিটা পড়া গেল না")); };
+    img.src = url;
+  });
+}
+$("addPhotoFile").onchange = async e => {
+  const f = e.target.files[0];
+  const preview = $("addPhotoPreview"), errEl = $("adminAddErr");
+  addPhotoDataUrl = ""; preview.classList.remove("on"); adminError(errEl, "");
+  if (!f) return;
+  try{
+    addPhotoDataUrl = await downscalePhoto(f);
+    $("addPhotoPreviewImg").src = addPhotoDataUrl;
+    $("addPhotoSize").textContent =
+      `ছবি তৈরি ✅ আকার প্রায় ${BN(Math.round(addPhotoDataUrl.length / 1024))}KB (সীমা ~৪০KB)`;
+    preview.classList.add("on");
+  }catch(err){
+    adminError(errEl, err.message || "ছবি তৈরি করা গেল না");
+    e.target.value = "";
+  }
+};
+$("adminAddBtn").onclick = async () => {
+  const name = $("addName").value.trim();
+  const photo = addPhotoDataUrl || $("addPhotoUrl").value.trim();
+  const errEl = $("adminAddErr"); adminError(errEl, ""); $("adminAddMsg").textContent = "";
+  if (!name){ adminError(errEl, "টার্গেটের নাম দিন"); return; }
+  const btn = $("adminAddBtn"); btn.disabled = true;
+  const d = await adminApi("admin_add_target", {name, photo});
+  btn.disabled = false;
+  if (d && d.ok){
+    $("adminAddMsg").textContent = "টার্গেট যোগ হয়েছে ✅";
+    toast("টার্গেট যোগ হয়েছে ✅");
+    $("addName").value = ""; $("addPhotoUrl").value = ""; $("addPhotoFile").value = "";
+    addPhotoDataUrl = ""; $("addPhotoPreview").classList.remove("on");
+    adminRefresh(); pollStats();
+  } else {
+    adminError(errEl, (d && d.error) || "টার্গেট যোগ হয়নি");
+  }
+};
+$("adminChangePwBtn").onclick = async () => {
+  const oldPw = $("oldPassword").value, newPw = $("newPassword").value;
+  const errEl = $("adminPwErr"); adminError(errEl, ""); $("adminPwMsg").textContent = "";
+  if (!oldPw || !newPw){ adminError(errEl, "পুরনো ও নতুন — দুটো পাসওয়ার্ডই দিন"); return; }
+  const btn = $("adminChangePwBtn"); btn.disabled = true;
+  const d = await adminApi("admin_change_password",
+    {old_password: oldPw, new_password: newPw});
+  btn.disabled = false;
+  if (d && d.ok){
+    $("adminPwMsg").textContent = "পাসওয়ার্ড বদলে গেছে ✅";
+    toast("পাসওয়ার্ড বদলে গেছে ✅");
+    $("oldPassword").value = ""; $("newPassword").value = "";
+  } else {
+    adminError(errEl, (d && d.error) || "পাসওয়ার্ড বদলানো হয়নি");
+  }
+};
+
+/* ---------- routing (#admin) ---------- */
+function applyRoute(){
+  const isAdmin = location.hash === "#admin";
+  document.body.classList.toggle("admin", isAdmin);
+  if (isAdmin){
+    setModeNote();
+    if (adminToken){ showAdminPanel(true); adminRefresh(); }
+    else showAdminPanel(false);
+  }
+}
+window.addEventListener("hashchange", applyRoute);
+$("backToGame").onclick = e => {
+  e.preventDefault();
+  history.pushState("", document.title, location.pathname + location.search);
+  applyRoute();
+};
+
+/* ---------- init ---------- */
+renderPicker();
+renderFace();
+setModeNote();
+applyRoute();
+if (!DEMO){
+  pollStats();
+  heartbeat();
+  setInterval(pollStats, 15000);
+  setInterval(heartbeat, 30000);
+}
+if (new URLSearchParams(location.search).get("demo") === "throw"){
+  weapon = "egg";
+  document.querySelectorAll(".wpn").forEach(x => x.classList.toggle("sel", x.dataset.w === "egg"));
+  setTimeout(() => {
+    const fr = frame.getBoundingClientRect(), sr = scene.getBoundingClientRect();
+    throwAt(fr.left - sr.left + fr.width/2, fr.top - sr.top + fr.height * .38);
+  }, 500);
+}
+</script>
+</body>
+</html>
